@@ -3,10 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>筆算ブレイド３年</title>
-  <meta property="og:title" content="筆算ブレイド３年">
-    <meta property="og:description" content="【３年算数】かけ算の筆算を解きながら進む冒険ゲームです。">
-    <meta property="og:type" content="website">
+  <title>筆算ブレイド ～聖剣のかけ算～</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⚔️</text></svg>">
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
@@ -3530,57 +3527,76 @@
     }
 
     function checkIntermediateComboHit(stage) {
-      if (stage === 1 && !state.r1HitAwarded) {
+      if (stage === 1) {
         const userR1 =
           Number(state.digitsR1[3] || 0) * 1000 +
           Number(state.digitsR1[2] || 0) * 100 +
           Number(state.digitsR1[1] || 0) * 10 +
           Number(state.digitsR1[0] || 0);
         if (userR1 === state.problem.part1) {
-          state.r1HitAwarded = true;
-          sfx.comboHit();
-          if (state.battleCmd === 'attack') {
-            const hitDmg = Math.max(8, Math.floor((state.baseAtk + state.weaponAtk) * 0.45));
-            state.enemyHp = Math.max(1, state.enemyHp - hitDmg);
-            updateBattleUI();
-            const sprite = document.getElementById('monsterSprite');
-            sprite.classList.remove('anim-shake');
-            void sprite.offsetWidth;
-            sprite.classList.add('anim-shake');
-            setBattleMessage(`⚡ 1だんめ せいかい！ 1げきめ ${hitDmg} ダメージ！\nつづいて 2だんめを いれよう！`);
-          } else {
-            setBattleMessage(`⚡ 1だんめ せいかい！ つづいて 2だんめを いれよう！`);
+          if (!state.r1HitAwarded) {
+            state.r1HitAwarded = true;
+            sfx.comboHit();
+            if (state.battleCmd === 'attack') {
+              const hitDmg = Math.max(8, Math.floor((state.baseAtk + state.weaponAtk) * 0.45));
+              state.enemyHp = Math.max(1, state.enemyHp - hitDmg);
+              updateBattleUI();
+              const sprite = document.getElementById('monsterSprite');
+              sprite.classList.remove('anim-shake');
+              void sprite.offsetWidth;
+              sprite.classList.add('anim-shake');
+              setBattleMessage(`⚡ 1だんめ せいかい！ 1げきめ ${hitDmg} ダメージ！\nつづいて 2だんめを いれよう！`);
+            } else {
+              setBattleMessage(`⚡ 1だんめ せいかい！ つづいて 2だんめを いれよう！`);
+            }
           }
+          return true;
         } else {
-          sfx.bump();
-          setBattleMessage(`💡 1だんめの けいさんを もういちど たしかめてみよう！（上のマスをおすと なおせるよ）`);
+          // 1だんめが違っていたら2だんめへ進まず、1だんめの数字とメモを消してダメージなしでやり直し
+          sfx.error();
+          state.digitsR1 = ['', '', '', ''];
+          state.memosR1 = ['', '', '', '', ''];
+          state.focusedRow = 'r1';
+          state.focusedPos = 0;
+          setBattleMessage(`💦 1だんめが ちがうよ！（ダメージなし）\n1だんめの すう字を けしたから もういちど けいさんしよう！`);
+          return false;
         }
-      } else if (stage === 2 && !state.r2HitAwarded) {
+      } else if (stage === 2) {
         const userR2 =
           Number(state.digitsR2[4] || 0) * 1000 +
           Number(state.digitsR2[3] || 0) * 100 +
           Number(state.digitsR2[2] || 0) * 10 +
           Number(state.digitsR2[1] || 0);
         if (userR2 === state.problem.part2) {
-          state.r2HitAwarded = true;
-          sfx.comboHit();
-          if (state.battleCmd === 'attack') {
-            const hitDmg = Math.max(10, Math.floor((state.baseAtk + state.weaponAtk) * 0.55));
-            state.enemyHp = Math.max(1, state.enemyHp - hitDmg);
-            updateBattleUI();
-            const sprite = document.getElementById('monsterSprite');
-            sprite.classList.remove('anim-shake');
-            void sprite.offsetWidth;
-            sprite.classList.add('anim-shake');
-            setBattleMessage(`🔥 2だんめ せいかい！ 2れんげきめ ${hitDmg} ダメージ！\nさいごに たし算して フィニッシュだ！`);
-          } else {
-            setBattleMessage(`🔥 2だんめ せいかい！ さいごに たし算を いれよう！`);
+          if (!state.r2HitAwarded) {
+            state.r2HitAwarded = true;
+            sfx.comboHit();
+            if (state.battleCmd === 'attack') {
+              const hitDmg = Math.max(10, Math.floor((state.baseAtk + state.weaponAtk) * 0.55));
+              state.enemyHp = Math.max(1, state.enemyHp - hitDmg);
+              updateBattleUI();
+              const sprite = document.getElementById('monsterSprite');
+              sprite.classList.remove('anim-shake');
+              void sprite.offsetWidth;
+              sprite.classList.add('anim-shake');
+              setBattleMessage(`🔥 2だんめ せいかい！ 2れんげきめ ${hitDmg} ダメージ！\nさいごに たし算して フィニッシュだ！`);
+            } else {
+              setBattleMessage(`🔥 2だんめ せいかい！ さいごに たし算を いれよう！`);
+            }
           }
+          return true;
         } else {
-          sfx.bump();
-          setBattleMessage(`💡 2だんめの けいさんを もういちど たしかめてみよう！（上のマスをおすと なおせるよ）`);
+          // 2だんめが違っていたらたし算へ進まず、2だんめの数字とメモを消してダメージなしでやり直し
+          sfx.error();
+          state.digitsR2 = ['', '', '', '', ''];
+          state.memosR2 = ['', '', '', '', ''];
+          state.focusedRow = 'r2';
+          state.focusedPos = 1;
+          setBattleMessage(`💦 2だんめが ちがうよ！（ダメージなし）\n2だんめの すう字を けしたから もういちど けいさんしよう！`);
+          return false;
         }
       }
+      return true;
     }
 
     function inputDigit(num) {
@@ -3601,9 +3617,11 @@
           if (state.focusedPos + 1 < p1Len && state.focusedPos < 3) {
             state.focusedPos += 1;
           } else {
-            checkIntermediateComboHit(1);
-            state.focusedRow = 'r2';
-            state.focusedPos = 1;
+            const ok1 = checkIntermediateComboHit(1);
+            if (ok1) {
+              state.focusedRow = 'r2';
+              state.focusedPos = 1;
+            }
           }
         } else if (state.focusedRow === 'r2') {
           state.digitsR2[state.focusedPos] = String(num);
@@ -3612,9 +3630,11 @@
           if (state.focusedPos + 1 <= maxPosR2) {
             state.focusedPos += 1;
           } else {
-            checkIntermediateComboHit(2);
-            state.focusedRow = 'ans';
-            state.focusedPos = 0;
+            const ok2 = checkIntermediateComboHit(2);
+            if (ok2) {
+              state.focusedRow = 'ans';
+              state.focusedPos = 0;
+            }
           }
         } else {
           state.digitsAns[state.focusedPos] = String(num);
