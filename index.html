@@ -3,10 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>筆算ブレイド３年</title>
-  <meta property="og:title" content="筆算ブレイド３年">
-    <meta property="og:description" content="【３年算数】かけ算の筆算を解きながら進む冒険ゲームです。">
-    <meta property="og:type" content="website">
+  <title>筆算ブレイド ～聖剣のかけ算～</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⚔️</text></svg>">
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
@@ -3642,13 +3639,15 @@
         document.getElementById('enemyName').textContent = monster.name;
         const spriteEl = document.getElementById('monsterSprite');
         spriteEl.classList.remove('anim-enemy-defeat', 'anim-shake');
+        spriteEl.style.transform = '';
+        spriteEl.style.transformOrigin = '';
         if (monster.isWorldBoss) {
-          spriteEl.style.transform = 'scale(1.5)';
-          spriteEl.style.transformOrigin = 'center center';
+          spriteEl.innerHTML = monster.svg
+            .replace(/width="(\d+(\.\d+)?)"/, (_, w) => `width="${Math.round(Number(w) * 1.5)}"`)
+            .replace(/height="(\d+(\.\d+)?)"/, (_, h) => `height="${Math.round(Number(h) * 1.5)}"`);
         } else {
-          spriteEl.style.transform = '';
+          spriteEl.innerHTML = monster.svg;
         }
-        spriteEl.innerHTML = monster.svg;
         updateBattleUI();
 
         const intro = monster.isTimeAttack
