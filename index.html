@@ -3,10 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>筆算ブレイド３年</title>
-  <meta property="og:title" content="筆算ブレイド３年">
-    <meta property="og:description" content="【３年算数】かけ算の筆算を解きながら進む冒険ゲームです。">
-    <meta property="og:type" content="website">
+  <title>筆算ブレイド ～聖剣のかけ算～</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⚔️</text></svg>">
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
@@ -368,6 +365,7 @@
               <span>たて</span>
               <span id="hudShield">ぬののふく</span>
             </div>
+            <div id="hudItemBadges" class="flex flex-wrap gap-[0.3cqw] pt-[0.28cqw] border-t border-slate-700 empty:hidden"></div>
           </div>
         </div>
 
@@ -393,7 +391,7 @@
               🌍 せかい (<span id="hudClearedCount">0</span>/5)
             </button>
             <button onclick="openCollectionModal('zukan')" class="dq-window px-[0.65cqw] py-[0.4cqw] text-[0.96cqw] hover:bg-slate-800 retro-btn">
-              📖 ずかん (<span id="hudZukan">0</span>/18)
+              📖 ずかん (<span id="hudZukan">0</span>/34)
             </button>
             <button id="btnSound" onclick="toggleSound()" class="dq-window px-[0.6cqw] py-[0.4cqw] text-[0.96cqw] hover:bg-slate-800 retro-btn">
               🔊
@@ -499,14 +497,24 @@
                 <div class="text-[1.08cqw] text-slate-300 mt-[0.3cqw]">かいふく や ひっさつ まほうを つかう</div>
               </button>
 
-              <button id="btnCmdDefend" onclick="selectBattleCommand('defend')" class="cmd-action-btn border-2 border-white hover:border-emerald-300 hover:bg-slate-800 rounded-xl p-[1.2cqw] text-left retro-btn">
-                <div class="text-[1.55cqw] font-bold text-emerald-300">3. ぼうぎょ</div>
-                <div class="text-[1.08cqw] text-slate-300 mt-[0.3cqw]">やさしい かけ算で ダメージを へらす！</div>
+              <button id="btnCmdDefend" onclick="selectBattleCommand('defend')" class="cmd-action-btn border-2 border-white hover:border-emerald-300 hover:bg-slate-800 rounded-xl p-[0.95cqw] text-left retro-btn">
+                <div class="text-[1.45cqw] font-bold text-emerald-300">3. ぼうぎょ</div>
+                <div class="text-[0.98cqw] text-slate-300 mt-[0.15cqw]">やさしい かけ算で ダメージを へらす！</div>
               </button>
 
-              <button id="btnCmdRun" onclick="selectBattleCommand('run')" class="cmd-action-btn border-2 border-white hover:border-slate-400 hover:bg-slate-800 rounded-xl p-[1.2cqw] text-left retro-btn">
-                <div class="text-[1.55cqw] font-bold text-slate-300">4. にげる</div>
-                <div class="text-[1.08cqw] text-slate-400 mt-[0.3cqw]">マップへ もどる（ボスせんは できない）</div>
+              <button id="btnCmdItem" onclick="openItemMenu()" class="cmd-action-btn border-2 border-white hover:border-lime-300 hover:bg-slate-800 rounded-xl p-[0.95cqw] text-left retro-btn">
+                <div class="text-[1.45cqw] font-bold text-lime-300 flex items-center justify-between">
+                  <span>4. アイテム</span>
+                  <span id="cmdItemCount" class="text-[1.02cqw] text-lime-200">(0)</span>
+                </div>
+                <div class="text-[0.98cqw] text-slate-300 mt-[0.15cqw]">もっている どうぐを つかう</div>
+              </button>
+
+              <div></div>
+
+              <button id="btnCmdRun" onclick="selectBattleCommand('run')" class="cmd-action-btn border-2 border-white hover:border-slate-400 hover:bg-slate-800 rounded-xl px-[0.95cqw] py-[0.62cqw] text-left retro-btn">
+                <div class="text-[1.35cqw] font-bold text-slate-300">5. にげる</div>
+                <div class="text-[0.92cqw] text-slate-400">マップへ もどる（ボスせんは できない）</div>
               </button>
             </div>
           </div>
@@ -517,6 +525,14 @@
               <button onclick="closeSpellMenu()" class="text-[1.05cqw] text-slate-400 hover:text-white px-[0.6cqw]">✕ もどる</button>
             </div>
             <div id="spellButtonsGrid" class="grid grid-cols-2 gap-[0.7cqw]"></div>
+          </div>
+
+          <div id="itemSubMenu" class="hidden bg-slate-900 border-2 border-lime-400 rounded-xl p-[1cqw]">
+            <div class="flex justify-between items-center mb-[0.6cqw]">
+              <span class="text-[1.25cqw] font-bold text-lime-300">🎒 どの アイテムを つかう？</span>
+              <button onclick="closeItemMenu()" class="text-[1.05cqw] text-slate-400 hover:text-white px-[0.6cqw]">✕ もどる</button>
+            </div>
+            <div id="itemButtonsGrid" class="grid grid-cols-2 gap-[0.7cqw]"></div>
           </div>
 
           <div id="commandHintBox" class="bg-slate-900/90 border border-slate-700 rounded-lg p-[1cqw] text-[1.1cqw] text-amber-200">
@@ -717,12 +733,12 @@
                 <button type="button" onclick="submitAnswer()" class="bg-amber-400 hover:bg-amber-300 border-2 border-amber-200 rounded-xl py-[1cqw] text-[1.45cqw] font-bold text-black retro-btn shadow-lg">きめる！</button>
               </div>
               <div class="flex items-center justify-between mt-[0.45cqw] gap-[0.5cqw]">
-                <p class="text-[0.9cqw] text-slate-400">
+                <button type="button" onclick="abortMathToCommand()" class="bg-slate-800 hover:bg-slate-700 border border-slate-500 rounded-lg px-[0.9cqw] py-[0.3cqw] text-[0.96cqw] text-slate-300 hover:text-white shrink-0 retro-btn">
+                  ↩ もどる
+                </button>
+                <p class="text-[0.86cqw] text-slate-400 text-right">
                   キーボードの すう字・Backspace・Enterも OK
                 </p>
-                <button type="button" onclick="abortMathToCommand()" class="bg-slate-800 hover:bg-slate-700 border border-slate-500 rounded-lg px-[0.75cqw] py-[0.28cqw] text-[0.94cqw] text-slate-300 hover:text-white shrink-0 retro-btn">
-                  ↩ コマンドへ もどる
-                </button>
               </div>
             </div>
           </div>
@@ -961,109 +977,164 @@
 
   <script>
     // =========================================================
-    // 1. 8bit Chiptune サウンドエンジン (Web Audio API)
+    // 1. サウンドエフェクト（Web Audio API によるレトロ8bit風サウンド）
     // =========================================================
-    let soundEnabled = true;
     let audioCtx = null;
+    let soundEnabled = true;
 
-    function initAudio() {
+    function ensureAudio() {
+      if (!soundEnabled) return null;
       if (!audioCtx) {
-        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
       }
-      if (audioCtx.state === 'suspended') {
-        audioCtx.resume();
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
       }
+      return audioCtx;
     }
 
-    function playTone(freq, type, duration, delay = 0, vol = 0.1) {
-      if (!soundEnabled) return;
-      try {
-        initAudio();
-        const t = audioCtx.currentTime + delay;
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = type;
-        osc.frequency.setValueAtTime(freq, t);
-        gain.gain.setValueAtTime(vol, t);
-        gain.gain.exponentialRampToValueAtTime(0.001, t + duration);
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start(t);
-        osc.stop(t + duration);
-      } catch (e) {}
+    function playTone(freq, dur, type = 'square', vol = 0.08, delay = 0) {
+      const ctxA = ensureAudio();
+      if (!ctxA) return;
+      const now = ctxA.currentTime + delay;
+      const osc = ctxA.createOscillator();
+      const gain = ctxA.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(vol, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+      osc.connect(gain);
+      gain.connect(ctxA.destination);
+      osc.start(now);
+      osc.stop(now + dur);
     }
 
     const sfx = {
-      step: () => playTone(165, 'triangle', 0.035, 0, 0.045),
-      bump: () => playTone(95, 'square', 0.07, 0, 0.08),
-      beep: () => playTone(880, 'square', 0.07, 0, 0.08),
-      cursor: () => playTone(660, 'square', 0.05, 0, 0.06),
-      comboHit: () => {
-        playTone(587.33, 'square', 0.07, 0, 0.13);
-        playTone(880, 'square', 0.1, 0.05, 0.13);
+      beep() { playTone(660, 0.07, 'square', 0.06); },
+      cursor() { playTone(880, 0.04, 'square', 0.05); },
+      step() { playTone(160, 0.03, 'triangle', 0.04); },
+      bump() { playTone(110, 0.09, 'sawtooth', 0.07); },
+      stairs() {
+        playTone(440, 0.08, 'square', 0.06, 0);
+        playTone(330, 0.08, 'square', 0.06, 0.08);
+        playTone(220, 0.12, 'square', 0.06, 0.16);
       },
-      error: () => {
-        playTone(150, 'sawtooth', 0.14, 0, 0.14);
-        playTone(110, 'sawtooth', 0.2, 0.12, 0.14);
+      inn() {
+        [523, 659, 784, 1046].forEach((f, i) => playTone(f, 0.14, 'triangle', 0.08, i * 0.1));
       },
-      stairs: () => {
-        [440, 392, 349.23, 329.63].forEach((n, i) => playTone(n, 'triangle', 0.09, i * 0.07, 0.11));
+      buy() {
+        playTone(988, 0.08, 'square', 0.07, 0);
+        playTone(1319, 0.16, 'square', 0.07, 0.08);
       },
-      buy: () => {
-        [659.25, 880, 1174.66].forEach((n, i) => playTone(n, 'square', 0.1, i * 0.07, 0.12));
+      chest() {
+        [587, 740, 880, 1175].forEach((f, i) => playTone(f, 0.12, 'square', 0.07, i * 0.07));
       },
-      chest: () => {
-        [523.25, 659.25, 783.99, 1046.5].forEach((n, i) => playTone(n, 'square', 0.14, i * 0.09, 0.12));
+      encounter() {
+        [220, 440, 180, 360].forEach((f, i) => playTone(f, 0.07, 'sawtooth', 0.07, i * 0.06));
       },
-      keyItemGet: () => {
-        const notes = [523.25, 659.25, 783.99, 1046.5, 987.77, 1046.5];
-        const times = [0, 0.09, 0.18, 0.28, 0.42, 0.54];
-        notes.forEach((n, i) => playTone(n, 'square', 0.18, times[i], 0.14));
+      attack() {
+        playTone(320, 0.06, 'sawtooth', 0.09, 0);
+        playTone(160, 0.1, 'square', 0.08, 0.05);
       },
-      barrierBreak: () => {
-        [523.25, 659.25, 783.99, 1046.5, 1318.5, 1567.98].forEach((n, i) => playTone(n, 'triangle', 0.22, i * 0.09, 0.16));
+      comboHit() {
+        playTone(520, 0.06, 'square', 0.08, 0);
+        playTone(780, 0.1, 'square', 0.08, 0.05);
       },
-      inn: () => {
-        const notes = [523.25, 659.25, 783.99, 659.25, 783.99, 1046.5];
-        const times = [0, 0.13, 0.26, 0.39, 0.52, 0.68];
-        notes.forEach((n, i) => playTone(n, 'triangle', 0.22, times[i], 0.14));
+      critical() {
+        playTone(784, 0.08, 'sawtooth', 0.1, 0);
+        playTone(1046, 0.1, 'square', 0.1, 0.06);
+        playTone(1568, 0.18, 'square', 0.09, 0.12);
       },
-      encounter: () => {
-        for (let i = 0; i < 6; i++) {
-          playTone(300 + i * 95, 'sawtooth', 0.075, i * 0.055, 0.14);
-        }
+      magic() {
+        [440, 554, 659, 880, 1109].forEach((f, i) => playTone(f, 0.09, 'sine', 0.09, i * 0.05));
       },
-      attack: () => {
-        playTone(320, 'sawtooth', 0.08, 0, 0.15);
-        playTone(140, 'square', 0.14, 0.05, 0.15);
+      heal() {
+        [523, 659, 784].forEach((f, i) => playTone(f, 0.14, 'sine', 0.08, i * 0.08));
       },
-      critical: () => {
-        [523.25, 659.25, 783.99, 1046.5].forEach((n, i) => playTone(n, 'square', 0.09, i * 0.06, 0.16));
+      damage() {
+        playTone(180, 0.12, 'sawtooth', 0.1, 0);
+        playTone(110, 0.16, 'square', 0.09, 0.06);
       },
-      magic: () => {
-        [440, 587.33, 783.99, 987.77, 1174.66].forEach((n, i) => playTone(n, 'sawtooth', 0.1, i * 0.05, 0.13));
+      error() {
+        playTone(220, 0.12, 'sawtooth', 0.08, 0);
+        playTone(165, 0.18, 'sawtooth', 0.08, 0.1);
       },
-      damage: () => {
-        playTone(170, 'sawtooth', 0.12, 0, 0.17);
-        playTone(105, 'sawtooth', 0.2, 0.1, 0.17);
+      victory() {
+        [523, 659, 784, 1046].forEach((f, i) => playTone(f, 0.16, 'square', 0.07, i * 0.11));
       },
-      heal: () => {
-        [523.25, 659.25, 783.99, 1046.5].forEach((n, i) => playTone(n, 'triangle', 0.14, i * 0.1, 0.14));
+      levelUp() {
+        [523, 523, 523, 659, 784, 1046].forEach((f, i) => playTone(f, 0.14, 'square', 0.08, i * 0.1));
       },
-      victory: () => {
-        [523.25, 659.25, 783.99, 1046.5].forEach((n, i) => playTone(n, 'square', 0.16, i * 0.11, 0.13));
+      keyItemGet() {
+        [587, 740, 880, 1175, 1480].forEach((f, i) => playTone(f, 0.18, 'square', 0.08, i * 0.1));
       },
-      levelUp: () => {
-        const notes = [523.25, 523.25, 523.25, 523.25, 415.3, 466.16, 523.25, 466.16, 523.25];
-        const times = [0, 0.11, 0.22, 0.33, 0.48, 0.63, 0.78, 0.93, 1.08];
-        notes.forEach((n, i) => playTone(n, 'square', 0.13, times[i], 0.14));
+      barrierBreak() {
+        [440, 554, 659, 880, 1109, 1318, 1760].forEach((f, i) => playTone(f, 0.2, 'square', 0.08, i * 0.09));
       },
-      endingFanfare: () => {
-        const notes = [523.25, 659.25, 783.99, 1046.5, 987.77, 1046.5, 1318.5];
-        const times = [0, 0.16, 0.32, 0.5, 0.75, 0.92, 1.15];
-        notes.forEach((n, i) => playTone(n, 'triangle', 0.35, times[i], 0.16));
+      endingFanfare() {
+        [523, 659, 784, 1046, 784, 1046, 1318].forEach((f, i) => playTone(f, 0.24, 'triangle', 0.09, i * 0.14));
       }
     };
+
+    // --- 第5世界クリア（全クリア）専用・勇者のエンディングテーマ（ループ再生）---
+    let endingBgmTimer = null;
+    let endingBgmActive = false;
+
+    function startGrandEndingBgm() {
+      stopGrandEndingBgm();
+      endingBgmActive = true;
+
+      // 壮大で感動的な勇者テーマのフレーズ（周波数, 長さ(拍)）
+      const melody = [
+        [523.25, 1], [659.25, 1], [783.99, 2],
+        [1046.50, 1.5], [987.77, 0.5], [880.00, 1], [783.99, 1],
+        [698.46, 1.5], [659.25, 0.5], [587.33, 1], [659.25, 1],
+        [783.99, 2], [0, 2],
+
+        [880.00, 1], [987.77, 1], [1046.50, 2],
+        [1174.66, 1.5], [1046.50, 0.5], [987.77, 1], [783.99, 1],
+        [659.25, 1], [783.99, 1], [1046.50, 1], [1318.51, 1],
+        [1046.50, 3], [0, 1]
+      ];
+      const bass = [
+        [130.81, 4], [196.00, 4], [174.61, 4], [196.00, 4],
+        [220.00, 4], [174.61, 4], [196.00, 4], [130.81, 4]
+      ];
+      const beatSec = 0.34;
+      const totalBeats = 32;
+
+      function playLoop() {
+        if (!endingBgmActive) return;
+        if (soundEnabled) {
+          let t = 0;
+          melody.forEach(([freq, beats]) => {
+            if (freq > 0) {
+              playTone(freq, beats * beatSec * 0.92, 'triangle', 0.09, t);
+              playTone(freq * 0.5, beats * beatSec * 0.9, 'sine', 0.04, t);
+            }
+            t += beats * beatSec;
+          });
+          let bt = 0;
+          bass.forEach(([freq, beats]) => {
+            if (freq > 0) {
+              playTone(freq, beats * beatSec * 0.95, 'sawtooth', 0.035, bt);
+            }
+            bt += beats * beatSec;
+          });
+        }
+        endingBgmTimer = setTimeout(playLoop, totalBeats * beatSec * 1000);
+      }
+      playLoop();
+    }
+
+    function stopGrandEndingBgm() {
+      endingBgmActive = false;
+      if (endingBgmTimer) {
+        clearTimeout(endingBgmTimer);
+        endingBgmTimer = null;
+      }
+    }
 
     function toggleSound() {
       soundEnabled = !soundEnabled;
@@ -1072,648 +1143,1117 @@
     }
 
     // =========================================================
-    // 2. 全5ワールド構成データ（島ごとのキーアイテム名・専用SVG紋章・地上＋地下ダンジョン）
+    // 2. 全5ワールド定義・キーアイテムSVG・ショップ・NPC
     // =========================================================
-    function getWorldKeyItemSvg(worldNum, sizePx = 22, unlocked = true) {
-      const styleAttr = unlocked
-        ? ''
-        : 'style="filter: brightness(0.18) saturate(0); opacity: 0.42;"';
-      const w = sizePx;
-      const h = sizePx;
-
-      if (worldNum === 1) {
-        // 第1世界：もりの 紋章（エメラルドグリーンの聖樹の葉紋章）
-        return `<svg width="${w}" height="${h}" viewBox="0 0 16 16" shape-rendering="crispEdges" ${styleAttr}>
-          <rect x="6" y="1" width="4" height="2" fill="#fde047"/>
-          <rect x="4" y="3" width="8" height="2" fill="#4ade80"/>
-          <rect x="3" y="5" width="10" height="5" fill="#22c55e"/>
-          <rect x="7" y="4" width="2" height="8" fill="#fef08a"/>
-          <rect x="5" y="7" width="6" height="2" fill="#bbf7d0"/>
-          <rect x="5" y="10" width="6" height="3" fill="#15803d"/>
-          <rect x="7" y="13" width="2" height="2" fill="#ca8a04"/>
-        </svg>`;
-      } else if (worldNum === 2) {
-        // 第2世界：ほのおの 結晶（真紅と黄金の炎クリスタル）
-        return `<svg width="${w}" height="${h}" viewBox="0 0 16 16" shape-rendering="crispEdges" ${styleAttr}>
-          <rect x="7" y="1" width="2" height="2" fill="#fef08a"/>
-          <rect x="6" y="3" width="4" height="2" fill="#fb923c"/>
-          <rect x="4" y="5" width="8" height="5" fill="#ef4444"/>
-          <rect x="6" y="6" width="4" height="4" fill="#fde047"/>
-          <rect x="7" y="7" width="2" height="2" fill="#ffffff"/>
-          <rect x="5" y="10" width="6" height="3" fill="#b91c1c"/>
-          <rect x="7" y="13" width="2" height="2" fill="#7f1d1d"/>
-        </svg>`;
-      } else if (worldNum === 3) {
-        // 第3世界：かぜの 羽根（天空の純白とスカイブルーの聖なる羽根）
-        return `<svg width="${w}" height="${h}" viewBox="0 0 16 16" shape-rendering="crispEdges" ${styleAttr}>
-          <rect x="9" y="1" width="4" height="2" fill="#ffffff"/>
-          <rect x="7" y="3" width="6" height="2" fill="#e0f2fe"/>
-          <rect x="5" y="5" width="7" height="3" fill="#7dd3fc"/>
-          <rect x="4" y="8" width="6" height="3" fill="#38bdf8"/>
-          <rect x="6" y="4" width="2" height="8" fill="#fde047"/>
-          <rect x="3" y="11" width="4" height="2" fill="#0284c7"/>
-          <rect x="2" y="13" width="2" height="2" fill="#facc15"/>
-        </svg>`;
-      } else if (worldNum === 4) {
-        // 第4世界：うみの 宝玉（深海のエメラルド・オーシャンオーブ）
-        return `<svg width="${w}" height="${h}" viewBox="0 0 16 16" shape-rendering="crispEdges" ${styleAttr}>
-          <rect x="5" y="1" width="6" height="2" fill="#facc15"/>
-          <rect x="4" y="3" width="8" height="2" fill="#22d3ee"/>
-          <rect x="3" y="5" width="10" height="6" fill="#0284c7"/>
-          <rect x="5" y="5" width="3" height="3" fill="#ffffff"/>
-          <rect x="7" y="8" width="4" height="3" fill="#34d399"/>
-          <rect x="4" y="11" width="8" height="2" fill="#1e3a8a"/>
-          <rect x="6" y="13" width="4" height="2" fill="#facc15"/>
-        </svg>`;
-      } else {
-        // 第5世界：ほしの 聖印（創世の黄金スターエンブレム）
-        return `<svg width="${w}" height="${h}" viewBox="0 0 16 16" shape-rendering="crispEdges" ${styleAttr}>
-          <rect x="7" y="1" width="2" height="3" fill="#ffffff"/>
-          <rect x="6" y="4" width="4" height="2" fill="#fde047"/>
-          <rect x="2" y="6" width="12" height="3" fill="#facc15"/>
-          <rect x="6" y="6" width="4" height="4" fill="#ffffff"/>
-          <rect x="4" y="9" width="8" height="2" fill="#f59e0b"/>
-          <rect x="3" y="11" width="3" height="3" fill="#fde047"/>
-          <rect x="10" y="11" width="3" height="3" fill="#fde047"/>
-        </svg>`;
-      }
+    function getWorldKeyItemSvg(worldNum, size = 24, obtained = true) {
+      const dim = obtained ? '' : 'opacity="0.28" style="filter:grayscale(100%);"';
+      const shapes = {
+        1: `<svg width="${size}" height="${size}" viewBox="0 0 24 24" ${dim}><path d="M12 2C7 5 4 10 6 16c1.5 3.5 4.5 5 6 6 1.5-1 4.5-2.5 6-6 2-6-1-11-6-14z" fill="#22c55e" stroke="#fef08a" stroke-width="1.5"/><path d="M12 5v14" stroke="#dcfce7" stroke-width="1.5" stroke-linecap="round"/></svg>`,
+        2: `<svg width="${size}" height="${size}" viewBox="0 0 24 24" ${dim}><polygon points="12,2 20,9 17,21 7,21 4,9" fill="#f97316" stroke="#fef08a" stroke-width="1.5"/><polygon points="12,5 16,10 14,18 10,18 8,10" fill="#fde047"/></svg>`,
+        3: `<svg width="${size}" height="${size}" viewBox="0 0 24 24" ${dim}><path d="M19 3C11 4 6 9 4 21c6-1 12-5 15-18z" fill="#38bdf8" stroke="#ffffff" stroke-width="1.5"/><path d="M5 20L16 6" stroke="#e0f2fe" stroke-width="1.5"/></svg>`,
+        4: `<svg width="${size}" height="${size}" viewBox="0 0 24 24" ${dim}><circle cx="12" cy="12" r="9" fill="#0ea5e9" stroke="#67e8f9" stroke-width="2"/><circle cx="9.5" cy="9" r="3" fill="#ffffff" opacity="0.7"/></svg>`,
+        5: `<svg width="${size}" height="${size}" viewBox="0 0 24 24" ${dim}><polygon points="12,2 15,9 22,9 16.5,14 18.5,21 12,17 5.5,21 7.5,14 2,9 9,9" fill="#facc15" stroke="#ffffff" stroke-width="1.4"/></svg>`
+      };
+      return shapes[worldNum] || shapes[1];
     }
 
     const WORLDS = [
       {
         id: 1,
-        badge: '【1ばんめの せかい】みどりの 聖剣島',
-        name: '聖剣島・中央の草原と聖樹の祭壇',
+        badge: '【1ばんめの せかい】',
+        name: 'みどりの 聖剣島',
+        townName: 'わかばの 町',
+        caveName: 'もりの 地下どうくつ',
         keyItemName: 'もりの 紋章',
         keyItemIcon: '🌿',
-        mathDesc: 'しゅつだい：(2けた)×(1けた) くり上がりなし・1回のくり上がり（12×4, 24×3, 32×4 など）',
-        townName: '聖剣の 町「ブレイド」',
-        caveName: 'みどりの 地下ダンジョン「リーフケイブ」',
-        bossId: 'w1_boss',
         bossName: 'もりりゅうヴェルデ',
-        theme: 'grass',
+        mathDesc: 'しゅつだい：(2けた)×(1けた) くり上がりなし・1回のくり上がり',
         endingTitle: '1ばんめの せかい「みどりの 聖剣島」クリア！',
-        endingStory: '3つの「もりの 紋章」をあつめ、もりりゅうヴェルデを たおした！\nひとつめの 聖剣の かがやきが 目ざめ、つぎなる ぶたい「しゃくねつの 火山島」への 海の橋が ひらかれた——！',
+        endingStory: 'もりりゅうヴェルデを たおし、聖剣島に やさしい 緑の かぜが もどった！\nつぎの せかい「しゃくねつの 火山島」への とびらが ひらかれた！',
+        caveEntrance: { x: 12, y: 8 },
+        guardians: [
+          { id: 'w1_g1', map: 'world', x: 6, y: 7, monsterId: 'forestwolf', guardianTitle: '北西ほこらのウルフ' },
+          { id: 'w1_g2', map: 'world', x: 36, y: 26, monsterId: 'thornbee', guardianTitle: '南東みさきのホーネット' },
+          { id: 'w1_g3', map: 'cave', x: 15, y: 3, monsterId: 'w1_sub', guardianTitle: 'モリノガーディアン' }
+        ],
         npcs: [
-          { x: 4, y: 4, color: '#38bdf8', msg: '👴「北東の 祭壇にいる『もりりゅうヴェルデ』は 強い けっかいで まもられておる。3つの『もりの 紋章』を あつめるのじゃ！」' },
-          { x: 11, y: 4, color: '#f472b6', msg: '👩「『もりの 紋章』は【①北西の ほこら】【②南東の 岬】【③地下のへや（どうくつ）の最深部】の 3たいの ばん人が もっているよ！」' },
-          { x: 9, y: 7, color: '#facc15', msg: '🧑「地下のへやは ちょっと 手ごわい モンスターが 出るから、まずは 聖剣屋で けん と たてを かっておこう！」' }
+          { x: 5, y: 4, color: '#38bdf8', msg: '「北西の ほこらと 南東の みさき、そして 北西の『ちか』の どうくつに 3たいの ばん人が いるぞ！」' },
+          { x: 9, y: 5, color: '#4ade80', msg: '「もりの 紋章を 3つ あつめると、北東の さいだんへの けっかいが とけるんだ！」' }
         ],
         shopItems: [
-          { id: 'w1_sw1', type: 'weapon', name: 'せいどうのけん', power: 7,  price: 30,  desc: 'こうげき +7' },
-          { id: 'w1_sh1', type: 'shield', name: 'かわのたて',     power: 4,  price: 25,  desc: 'しゅび +4' },
-          { id: 'w1_sw2', type: 'weapon', name: 'はがねの聖剣',   power: 14, price: 75,  desc: 'こうげき +14（ボスせんに おすすめ！）' },
-          { id: 'w1_pot', type: 'potion', name: '聖剣のしずく',   power: 0,  price: 25,  desc: 'HP・MP ぜんかいふく' }
+          { id: 'w1_wp1', type: 'weapon', name: 'せいどうのけん', power: 7, price: 45, desc: 'こうげき +7' },
+          { id: 'w1_wp2', type: 'weapon', name: 'はがねの聖剣', power: 14, price: 110, desc: 'こうげき +14' },
+          { id: 'w1_sh1', type: 'shield', name: 'かわのたて', power: 4, price: 35, desc: 'ぼうぎょ +4' },
+          { id: 'w1_pot', type: 'potion', name: 'やくそうセット', power: 0, price: 20, desc: 'HP・MPを ぜんかいふく' }
         ]
       },
       {
         id: 2,
-        badge: '【2ばんめの せかい】しゃくねつの 火山島',
-        name: '火山島イグニス・溶岩の祭壇',
+        badge: '【2ばんめの せかい】',
+        name: 'しゃくねつの 火山島',
+        townName: 'かざんの 町',
+        caveName: 'マグマの 地下どうくつ',
         keyItemName: 'ほのおの 結晶',
         keyItemIcon: '🔥',
-        mathDesc: 'しゅつだい：(2けた)×(1けた) 一の位と十の位の両方にくり上がり（43×6, 19×6, 27×8 など）',
-        townName: 'かじ屋の 町「イグニス」',
-        caveName: 'しゃくねつの 地下めいきゅう「マグマホール」',
-        bossId: 'w2_boss',
         bossName: 'ほのおりゅうイフリート',
-        theme: 'lava',
+        mathDesc: 'しゅつだい：(2けた)×(1けた) 2回の くり上がりがある ひっ算',
         endingTitle: '2ばんめの せかい「しゃくねつの 火山島」クリア！',
-        endingStory: '3つの「ほのおの 結晶」をあつめ、ほのおりゅうイフリートを うちたおした！\n2つめの 聖剣の 力が そそがれ、雲の うえに うかぶ「雲上の 天空島」への とびらが ひらく——！',
+        endingStory: 'ほのおりゅうイフリートを たおし、火山島の ふんかが おさまった！\nつぎの せかい「雲上の 天空島」への にじの はしが かかった！',
+        caveEntrance: { x: 39, y: 29 },
+        guardians: [
+          { id: 'w2_g1', map: 'world', x: 5, y: 22, monsterId: 'magmaimp', guardianTitle: '南西かざんのインプ' },
+          { id: 'w2_g2', map: 'world', x: 15, y: 5, monsterId: 'blazegolem', guardianTitle: '北西ようがんのゴーレム' },
+          { id: 'w2_g3', map: 'cave', x: 20, y: 11, monsterId: 'w2_sub', guardianTitle: 'フレイムキメラ' }
+        ],
         npcs: [
-          { x: 4, y: 4, color: '#fb923c', msg: '🧙‍♂️「『43×6』は、六三 18で 1くり上げ、六四 24に 1を たして 25！ くり上がりを たしわすれないでね！」' },
-          { x: 11, y: 4, color: '#f472b6', msg: '🧝‍♀️「3つの『ほのおの 結晶』は【①南西の 火山ふもと】【②北西の 溶岩岬】【③南東の 島にある 地下のへやの最深部】の ばん人が まもっているわ！」' },
-          { x: 9, y: 7, color: '#facc15', msg: '🛡️「ほのおの聖剣と ほのおのたてを そうびすれば、地下ダンジョンも ぐっと すすみやすくなるぞ！」' }
+          { x: 5, y: 4, color: '#fb923c', msg: '「南西の ふもとと 北西の ようがんみさき、それに 南東の『ちか』どうくつを しらべてみよう！」' },
+          { x: 9, y: 5, color: '#facc15', msg: '「くり上がりが 2かい あるときは、メモを つかうと ばっちり わかるぞ！」' }
         ],
         shopItems: [
-          { id: 'w2_sw1', type: 'weapon', name: 'ほのおの聖剣',     power: 21, price: 120, desc: 'こうげき +21（しゃくねつの 聖剣！）' },
-          { id: 'w2_sh1', type: 'shield', name: 'ほのおのたて',     power: 10, price: 100, desc: 'しゅび +10' },
-          { id: 'w2_sw2', type: 'weapon', name: 'クリムゾンソード', power: 28, price: 200, desc: 'こうげき +28' },
-          { id: 'w2_pot', type: 'potion', name: '聖剣のしずく',     power: 0,  price: 35,  desc: 'HP・MP ぜんかいふく' }
+          { id: 'w2_wp1', type: 'weapon', name: 'ほのおの聖剣', power: 21, price: 180, desc: 'こうげき +21' },
+          { id: 'w2_wp2', type: 'weapon', name: 'クリムゾンソード', power: 28, price: 320, desc: 'こうげき +28' },
+          { id: 'w2_sh1', type: 'shield', name: 'ほのおのたて', power: 10, price: 150, desc: 'ぼうぎょ +10' },
+          { id: 'w2_pot', type: 'potion', name: '特上やくそう', power: 0, price: 35, desc: 'HP・MPを ぜんかいふく' }
         ]
       },
       {
         id: 3,
-        badge: '【3ばんめの せかい】雲上の 天空島',
-        name: '天空島セラフィア・風の神殿',
+        badge: '【3ばんめの せかい】',
+        name: '雲上の 天空島',
+        townName: 'そらの 町',
+        caveName: 'かぜの 地下神殿',
         keyItemName: 'かぜの 羽根',
         keyItemIcon: '🪶',
-        mathDesc: 'しゅつだい：(3けた)×(1けた) くり上がり・空位0あり（212×3, 387×4, 406×7 など）',
-        townName: '天空の 町「セラフィア」',
-        caveName: '雲の 地下しんでん「クラウドケイブ」',
-        bossId: 'w3_boss',
         bossName: '天空しんヴァルキリア',
-        theme: 'sky',
+        mathDesc: 'しゅつだい：(3けた)×(1けた) の ひっ算',
         endingTitle: '3ばんめの せかい「雲上の 天空島」クリア！',
-        endingStory: '3つの「かぜの 羽根」をあつめ、天空しんヴァルキリアに みとめられた！\nつぎなる ぶたいは 深い 海の そこに ねむる「しんかいの 迷宮島」だ——！',
+        endingStory: '天空しんヴァルキリアを たおし、青い そらに ひかりが もどった！\nつぎの せかい「しんかいの 迷宮島」が すがたを あらわした！',
+        caveEntrance: { x: 31, y: 22 },
+        guardians: [
+          { id: 'w3_g1', map: 'world', x: 41, y: 23, monsterId: 'cloudwisp', guardianTitle: '南東くものウィスプ' },
+          { id: 'w3_g2', map: 'world', x: 4, y: 12, monsterId: 'thundergryph', guardianTitle: '北西かぜのグリフォン' },
+          { id: 'w3_g3', map: 'cave', x: 1, y: 7, monsterId: 'w3_sub', guardianTitle: 'ストームナイト' }
+        ],
         npcs: [
-          { x: 4, y: 4, color: '#facc15', msg: '👼「3けたに なっても やりかたは おなじ！ 一のくらい → 十のくらい → 百のくらい の じゅんに かけよう！」' },
-          { x: 11, y: 4, color: '#38bdf8', msg: '🕊️「3つの『かぜの 羽根』は【①南東の 雲の遺跡】【②北西の 風の神殿】【③南東の 島にある 地下ダンジョンの西おく】の ばん人が もっているわ！」' },
-          { x: 9, y: 7, color: '#f472b6', msg: '⚔️「地下のへやには 2つの お宝も かくされているそうよ。すみずみまで たんけんしよう！」' }
+          { x: 5, y: 4, color: '#7dd3fc', msg: '「南東の くものいせきと 北西の かぜの神殿、そして 南東の『ちか』神殿に ばん人が いるぞ！」' },
+          { x: 9, y: 5, color: '#e0f2fe', msg: '「3けた×1けた でも 一のくらいから じゅんばんに かければ だいじょうぶ！」' }
         ],
         shopItems: [
-          { id: 'w3_sw1', type: 'weapon', name: 'てんくうの聖剣', power: 36, price: 260, desc: 'こうげき +36' },
-          { id: 'w3_sh1', type: 'shield', name: 'てんくうのたて', power: 16, price: 220, desc: 'しゅび +16' },
-          { id: 'w3_sw2', type: 'weapon', name: 'いなずまの聖剣', power: 44, price: 370, desc: 'こうげき +44' },
-          { id: 'w3_pot', type: 'potion', name: '聖剣のしずく',   power: 0,  price: 45,  desc: 'HP・MP ぜんかいふく' }
+          { id: 'w3_wp1', type: 'weapon', name: 'てんくうの聖剣', power: 36, price: 380, desc: 'こうげき +36' },
+          { id: 'w3_wp2', type: 'weapon', name: 'いなずまの聖剣', power: 44, price: 560, desc: 'こうげき +44' },
+          { id: 'w3_sh1', type: 'shield', name: 'てんくうのたて', power: 16, price: 300, desc: 'ぼうぎょ +16' },
+          { id: 'w3_pot', type: 'potion', name: 'てんくうのしずく', power: 0, price: 50, desc: 'HP・MPを ぜんかいふく' }
         ]
       },
       {
         id: 4,
-        badge: '【4ばんめの せかい】しんかいの 迷宮島',
-        name: '迷宮島アトラン・深海の神殿',
+        badge: '【4ばんめの せかい】',
+        name: 'しんかいの 迷宮島',
+        townName: 'サンゴの 町',
+        caveName: 'かいてい 地下どうくつ',
         keyItemName: 'うみの 宝玉',
-        keyItemIcon: '🔮',
-        mathDesc: 'しゅつだい：(2けた)×(2けた) 筆算・何十をかける計算（23×34, 58×34, 20×48, 56×30 など）',
-        townName: 'うみの 港町「アトラン」',
-        caveName: 'かいてい 地下めいきゅう「アビスメイズ」',
-        bossId: 'w4_boss',
+        keyItemIcon: '💎',
         bossName: 'しんかいおうポセイドン',
-        theme: 'abyss',
+        mathDesc: 'しゅつだい：(2けた)×(2けた) の ひっ算（3れんげき！）',
         endingTitle: '4ばんめの せかい「しんかいの 迷宮島」クリア！',
-        endingStory: '3つの「うみの 宝玉」をあつめ、しんかいおうポセイドンを うちくだいた！\nいよいよ つぎは 5つの 聖剣が 集まる さいごの せかい「星くずの 聖剣神殿」だ！',
+        endingStory: 'しんかいおうポセイドンを たおし、うみに 静かな ひとときが もどった！\nいよいよ さいごの せかい「星くずの 聖剣神殿」へ たびだとう！',
+        caveEntrance: { x: 5, y: 22 },
+        guardians: [
+          { id: 'w4_g1', map: 'world', x: 30, y: 31, monsterId: 'coralcrab', guardianTitle: '南東サンゴのクラブ' },
+          { id: 'w4_g2', map: 'world', x: 17, y: 11, monsterId: 'coralcrab', guardianTitle: '北西ちんぼつ船のクラブ' },
+          { id: 'w4_g3', map: 'cave', x: 19, y: 1, monsterId: 'w4_sub', guardianTitle: 'アビスサーペント' }
+        ],
         npcs: [
-          { x: 4, y: 4, color: '#22d3ee', msg: '🔮「2けたを かける ときは、①1だんめ → ②2だんめ → ③たし算 の 3れんげき コンボで 大ダメージを あたえられるぞ！」' },
-          { x: 11, y: 4, color: '#38bdf8', msg: '📜「3つの『うみの 宝玉』は【①南東の サンゴ迷路】【②北西の 沈没船跡】【③南西の どうくつから入る 地下ダンジョンの北東おく】に あるよ！」' },
-          { x: 9, y: 7, color: '#facc15', msg: '👑「海底の 地下ダンジョンは 入りくんでいるぞ。ミニマップを よく 見て すすもう！」' }
+          { x: 5, y: 4, color: '#22d3ee', msg: '「南東の サンゴめいろと 北西の ちんぼつ船、南西の『ちか』どうくつを めぐろう！」' },
+          { x: 9, y: 5, color: '#67e8f9', msg: '「2けた×2けたは、1だんめ→2だんめ→たし算 の 3れんげき だぞ！」' }
         ],
         shopItems: [
-          { id: 'w4_sw1', type: 'weapon', name: 'しんかいの聖剣', power: 54, price: 480, desc: 'こうげき +54' },
-          { id: 'w4_sh1', type: 'shield', name: 'しんかいのたて', power: 24, price: 400, desc: 'しゅび +24' },
-          { id: 'w4_sw2', type: 'weapon', name: 'トリトンソード', power: 65, price: 640, desc: 'こうげき +65' },
-          { id: 'w4_pot', type: 'potion', name: '聖剣のしずく',   power: 0,  price: 60,  desc: 'HP・MP ぜんかいふく' }
+          { id: 'w4_wp1', type: 'weapon', name: 'しんかいの聖剣', power: 54, price: 620, desc: 'こうげき +54' },
+          { id: 'w4_wp2', type: 'weapon', name: 'トリトンソード', power: 65, price: 880, desc: 'こうげき +65' },
+          { id: 'w4_sh1', type: 'shield', name: 'しんかいのたて', power: 24, price: 520, desc: 'ぼうぎょ +24' },
+          { id: 'w4_pot', type: 'potion', name: 'しんかいのひやく', power: 0, price: 70, desc: 'HP・MPを ぜんかいふく' }
         ]
       },
       {
         id: 5,
-        badge: '【5ばんめの せかい】星くずの 聖剣神殿',
-        name: '聖剣神殿アストラル・創世の祭壇',
+        badge: '【5ばんめの せかい】',
+        name: '星くずの 聖剣神殿',
+        townName: 'ほしくずの 町',
+        caveName: '創世の 地下回廊',
         keyItemName: 'ほしの 聖印',
         keyItemIcon: '⭐',
-        mathDesc: 'しゅつだい：(3けた)×(2けた) 総合問題（248×32, 206×47, 405×52）＆ 40びょう タイムアタック！',
-        townName: '星の せいいき「アストラル」',
-        caveName: 'ぎんがの 地下かいろう「コズミックホール」',
-        bossId: 'w5_boss',
         bossName: 'せいけんの 試練しんクロノス',
-        theme: 'astral',
-        endingTitle: '🏆 5つの せかい ぜんぶ クリア！創世の聖剣 完成！ 🏆',
-        endingStory: '3つの「ほしの 聖印」をあつめ、せいけんの 試練しんクロノスに うち勝った！\n伝説の「そうせいの聖剣エクスカリバー」が かんせいし、きみは しんの「聖剣の勇者」となった！！\nおめでとう！ これからも じしんを もって 算数の ぼうけんを つづけよう！',
+        mathDesc: 'しゅつだい：(3けた)×(2けた) の ひっ算（さいしゅう けっせん！）',
+        endingTitle: '🎉 ぜん5つの せかい クリア おめでとう！ 🎉',
+        endingStory: '試練しんクロノスを うちたおし、創世の聖剣が まばゆく かがやいた！\nあなたは 小学3年生の かけ算を きわめた ほんものの ゆうしゃだ！！',
+        caveEntrance: { x: 16, y: 12 },
+        guardians: [
+          { id: 'w5_g1', map: 'world', x: 5, y: 4, monsterId: 'starknight', guardianTitle: '北西ほしみ台のナイト' },
+          { id: 'w5_g2', map: 'world', x: 42, y: 31, monsterId: 'starknight', guardianTitle: '南東そうせい遺跡のナイト' },
+          { id: 'w5_g3', map: 'cave', x: 1, y: 13, monsterId: 'w5_sub', guardianTitle: 'アストラルキマイラ' }
+        ],
         npcs: [
-          { x: 4, y: 4, color: '#fde047', msg: '🌟「ここが さいごの せかい！ 3つの『ほしの 聖印』を あつめて、北東の さいだんに まつ クロノスへ いどもう！」' },
-          { x: 11, y: 4, color: '#38bdf8', msg: '⏳「【①北西の 星見台】【②南東の 創世遺跡】【③北西の どうくつから入る 地下かいろうの南西おく】の 3たいの ばん人を たおそう！」' },
-          { x: 9, y: 7, color: '#f472b6', msg: '🏆「エクスカリバーと せいけんのたてを そろえれば、さいきょうの 試練にも かならず 勝てるわ！」' }
+          { x: 5, y: 4, color: '#fde047', msg: '「北西の ほしみ台と 南東の 創世いせき、北西の『ちか』回廊の ばん人を たおそう！」' },
+          { x: 9, y: 5, color: '#c084fc', msg: '「ラスボスの クロノスは 40びょう タイムアタック！ じゅんびを 万全に！」' }
         ],
         shopItems: [
-          { id: 'w5_sw1', type: 'weapon', name: 'アストラルブレイド',         power: 78,  price: 820,  desc: 'こうげき +78' },
-          { id: 'w5_sh1', type: 'shield', name: 'せいけんのたて',             power: 34,  price: 700,  desc: 'しゅび +34' },
-          { id: 'w5_sw2', type: 'weapon', name: 'そうせいの聖剣エクスカリバー', power: 100, price: 1150, desc: 'こうげき +100（さいきょうの 聖剣）' },
-          { id: 'w5_pot', type: 'potion', name: '聖剣のしずく',               power: 0,   price: 80,   desc: 'HP・MP ぜんかいふく' }
+          { id: 'w5_wp1', type: 'weapon', name: 'アストラルブレイド', power: 78, price: 980, desc: 'こうげき +78' },
+          { id: 'w5_wp2', type: 'weapon', name: 'そうせいの聖剣エクスカリバー', power: 100, price: 1500, desc: 'こうげき +100' },
+          { id: 'w5_sh1', type: 'shield', name: 'せいけんのたて', power: 34, price: 820, desc: 'ぼうぎょ +34' },
+          { id: 'w5_pot', type: 'potion', name: 'エリクサー', power: 0, price: 100, desc: 'HP・MPを ぜんかいふく' }
         ]
       }
     ];
 
     // =========================================================
-    // 3. マップ構造生成（48×36地上群島 ＋ 地下ダンジョン ＋ 3体の番人＆結界）
+    // 3. マップ生成（地上48×36 ＋ 町15×12 ＋ 地下ダンジョン24×16）
     // =========================================================
     const MAPS = {
       world: { w: 48, h: 36, data: [] },
-      town: {
-        w: 16, h: 12,
-        data: [
-          [8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8],
-          [8,12,12,12,12,12,8,12,12,12,12,12,12,12,12,8],
-          [8,12,7,12,12,12,8,12,13,13,12,12,12,12,12,8],
-          [8,12,12,12,12,12,12,12,12,12,12,12,12,12,12,8],
-          [8,12,12,12,12,12,12,12,12,12,12,12,12,12,12,8],
-          [8,12,12,2,12,12,12,12,12,12,12,2,12,12,12,8],
-          [8,12,12,12,12,12,12,12,12,12,12,12,12,12,12,8],
-          [8,12,12,12,12,12,12,12,12,12,12,12,12,12,12,8],
-          [8,12,12,12,12,12,12,12,12,12,12,12,12,12,12,8],
-          [8,12,12,12,12,12,12,14,14,12,12,12,12,12,12,8],
-          [8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8],
-          [8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8]
-        ]
-      },
-      // 地下ダンジョン（22×16の本格迷宮：上り階段・宝箱2つ・最深部の中ボス番人）
-      cave: {
-        w: 22, h: 16,
-        data: [
-          [8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8],
-          [8,15,15,15,8,15,15,15,15,15,15,15,8,15,15,15,15,15,8,15,15,8],
-          [8,15,8,15,8,15,8,8,8,8,8,15,8,15,8,8,8,15,8,15,15,8],
-          [8,15,8,15,15,15,15,15,15,15,8,15,15,15,15,15,8,15,15,15,15,8],
-          [8,15,8,8,8,8,8,15,8,15,8,8,8,8,8,15,8,8,8,8,15,8],
-          [8,15,15,15,15,15,15,15,8,15,15,15,15,15,8,15,15,15,15,15,15,8],
-          [8,8,8,8,8,8,8,15,8,8,8,8,8,15,8,8,8,8,8,8,15,8],
-          [8,15,15,15,15,15,15,15,15,15,15,15,8,15,15,15,15,15,15,8,15,8],
-          [8,15,8,8,8,8,8,8,8,8,8,15,8,8,8,8,8,8,15,8,15,8],
-          [8,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,8,15,8],
-          [8,8,8,8,8,8,8,8,8,15,8,8,8,8,8,8,8,8,15,8,15,8],
-          [8,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,8],
-          [8,15,8,8,8,8,8,8,8,15,8,8,8,8,8,8,8,8,8,8,8,8],
-          [8,15,15,15,15,15,15,15,15,14,14,15,15,15,15,15,15,15,15,15,15,8],
-          [8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8],
-          [8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8]
-        ]
-      }
+      town: { w: 15, h: 12, data: [] },
+      cave: { w: 24, h: 16, data: [] }
     };
-
-    let activeChests = [];
     let activeBosses = [];
-
-    function getWorldGuardianIds(worldNum) {
-      return [
-        `boss_w${worldNum}_g1`, // 地上・北西の番人
-        `boss_w${worldNum}_g2`, // 地上・南東の番人
-        `boss_w${worldNum}_sub` // 地下ダンジョン最深部の番人
-      ];
-    }
+    let activeChests = [];
 
     function getCollectedKeyCount(worldNum) {
-      const gIds = getWorldGuardianIds(worldNum);
-      return gIds.filter(id => state.defeatedBosses.includes(id)).length;
+      const wData = WORLDS[worldNum - 1];
+      if (!wData) return 0;
+      return wData.guardians.filter(g => state.defeatedBosses.includes(g.id)).length;
     }
 
     function buildMapsForWorld(worldNum) {
-      const W = MAPS.world.w; // 48
-      const H = MAPS.world.h; // 36
-      MAPS.world.data = [];
-      const keyCount = getCollectedKeyCount(worldNum);
-      const barrierOpen = keyCount >= 3;
+      const wData = WORLDS[worldNum - 1];
 
-      for (let y = 0; y < H; y++) {
-        const row = [];
-        for (let x = 0; x < W; x++) {
-          const inStartIsland = (x >= 3 && x <= 20 && y >= 20 && y <= 33);
-          const inNwIsland    = (x >= 3 && x <= 19 && y >= 3 && y <= 14);
-          const inSeIsland    = (x >= 26 && x <= 44 && y >= 20 && y <= 33);
-          const inBossIsland  = (x >= 27 && x <= 44 && y >= 2 && y <= 14);
+      // --- 地上ワールド（48×36） ---
+      const ww = 48, wh = 36;
+      const wd = Array.from({ length: wh }, () => Array(ww).fill(0));
 
-          const onWestBridge  = (x >= 10 && x <= 12 && y >= 15 && y <= 19);
-          const onSouthBridge = (x >= 21 && x <= 25 && y >= 26 && y <= 28);
-          const onEastBridge  = (x >= 34 && x <= 36 && y >= 15 && y <= 19);
-
-          let tile = 0;
-          if (onWestBridge || onSouthBridge) {
-            tile = 6;
-          } else if (onEastBridge) {
-            // 3つのキーアイテムが揃うまでは y=19 の入り口に封印の結界（16）を張る
-            if (y === 19 && !barrierOpen) {
-              tile = 16;
-            } else {
-              tile = 6;
-            }
-          } else if (inStartIsland) {
-            tile = 1;
-            if ((x <= 5 || x >= 18) && (y <= 22 || y >= 31)) tile = 2;
-            if ((x === 14 && y >= 26 && y <= 29) || (x === 7 && y >= 22 && y <= 24)) tile = 2;
-          } else if (inNwIsland) {
-            tile = 4;
-            if ((x >= 8 && x <= 10 && y >= 7 && y <= 10) || (x === 14 && y >= 4 && y <= 7)) tile = 2;
-          } else if (inSeIsland) {
-            tile = 3;
-            if ((x >= 32 && x <= 34 && y >= 23 && y <= 26) || (x === 39 && y >= 29 && y <= 31)) tile = 2;
-          } else if (inBossIsland) {
-            tile = 5;
-            if ((x === 31 || x === 41) && (y >= 4 && y <= 11)) tile = 8;
+      const fillRect = (arr, x0, y0, x1, y1, val) => {
+        for (let y = Math.max(0, y0); y <= Math.min(arr.length - 1, y1); y++) {
+          for (let x = Math.max(0, x0); x <= Math.min(arr[0].length - 1, x1); x++) {
+            arr[y][x] = val;
           }
-          row.push(tile);
-        }
-        MAPS.world.data.push(row);
-      }
-
-      // 施設配置（やどや・町・地下ダンジョンへの階段：世界ごとに位置を変化）
-      const worldLayouts = {
-        1: {
-          caveEntry: { x: 12, y: 8 },
-          g1: { x: 6, y: 7, label: '北西のばん人' },
-          g2: { x: 36, y: 26, label: '南東のばん人' },
-          sub: { x: 15, y: 3, label: '地下最深部のばん人' },
-          c3: { x: 17, y: 5 },
-          c4: { x: 42, y: 22 }
-        },
-        2: {
-          caveEntry: { x: 39, y: 29 },
-          g1: { x: 5, y: 22, label: '火山ふもとのばん人' },
-          g2: { x: 15, y: 5, label: '溶岩岬のばん人' },
-          sub: { x: 20, y: 11, label: '地底南東のばん人' },
-          c3: { x: 5, y: 12 },
-          c4: { x: 29, y: 23 }
-        },
-        3: {
-          caveEntry: { x: 31, y: 22 },
-          g1: { x: 41, y: 23, label: '雲の遺跡のばん人' },
-          g2: { x: 4, y: 12, label: '風の神殿のばん人' },
-          sub: { x: 1, y: 7, label: '地下西おくのばん人' },
-          c3: { x: 17, y: 4 },
-          c4: { x: 42, y: 31 }
-        },
-        4: {
-          caveEntry: { x: 5, y: 22 },
-          g1: { x: 30, y: 31, label: 'サンゴ迷路のばん人' },
-          g2: { x: 17, y: 11, label: '沈没船跡のばん人' },
-          sub: { x: 19, y: 1, label: '海底迷宮のばん人' },
-          c3: { x: 5, y: 5 },
-          c4: { x: 41, y: 22 }
-        },
-        5: {
-          caveEntry: { x: 16, y: 12 },
-          g1: { x: 5, y: 4, label: '星見台のばん人' },
-          g2: { x: 42, y: 31, label: '創世遺跡のばん人' },
-          sub: { x: 1, y: 13, label: '銀河回廊のばん人' },
-          c3: { x: 4, y: 12 },
-          c4: { x: 29, y: 22 }
         }
       };
-      const wl = worldLayouts[worldNum] || worldLayouts[1];
 
-      MAPS.world.data[27][9] = 7;   // やどや
-      MAPS.world.data[24][15] = 10; // 町の入り口
-      MAPS.world.data[wl.caveEntry.y][wl.caveEntry.x] = 11; // 地下のへや（ダンジョン）入り口（世界ごとに異なる島へ配置）
+      // 南西のスタート島（町＆やどや）
+      fillRect(wd, 4, 21, 20, 32, 1);
+      fillRect(wd, 6, 23, 8, 25, 2);
+      wd[28][11] = 1;  // スタート地点
+      wd[26][15] = 10; // 町の入り口
+      wd[29][8] = 7;   // やどや
 
-      const goldBase = worldNum * 55;
-      const hpBonus = 12 + worldNum * 4;
-      activeChests = [
-        { id: `w${worldNum}_c1`, map: 'world', x: 5,  y: 31, type: 'gold',  amount: goldBase, msg: `たからばこを あけた！ ${goldBase} ゴールドを てにいれた！` },
-        { id: `w${worldNum}_c2`, map: 'world', x: 42, y: 31, type: 'berry', amount: hpBonus,  msg: `たからばこから「聖樹のきのみ」を みつけた！ さいだいHPが ${hpBonus} ふえた！` },
-        { id: `w${worldNum}_c3`, map: 'world', x: wl.c3.x, y: wl.c3.y, type: 'gold',  amount: goldBase + 40, msg: `北西の島の たからばこから ${goldBase + 40} ゴールドを てにいれた！` },
-        { id: `w${worldNum}_c4`, map: 'world', x: wl.c4.x, y: wl.c4.y, type: 'gold',  amount: goldBase + 30, msg: `南東の島の たからばこから ${goldBase + 30} ゴールドを てにいれた！` },
-        { id: `w${worldNum}_c5`, map: 'cave',  x: 1,  y: 1,  type: 'gold',  amount: goldBase + 70, msg: `地下のへやの たからばこから ${goldBase + 70} ゴールドを てにいれた！` },
-        { id: `w${worldNum}_c6`, map: 'cave',  x: 20, y: 1,  type: 'magic_nut', amount: 6,    msg: `地下ダンジョンの おくで「星くずのきのみ」を たべた！ さいだいMPが 6 ふえた！` }
-      ];
+      // 北西の島
+      fillRect(wd, 3, 3, 21, 16, 4);
+      fillRect(wd, 8, 10, 10, 12, 2);
 
-      activeChests.forEach(c => {
-        c.opened = state.openedChests.includes(c.id);
-        if (c.map === 'world') {
-          MAPS.world.data[c.y][c.x] = c.opened ? (c.y < 16 ? 4 : (c.x > 22 ? 3 : 1)) : 9;
-        }
+      // 南東の島
+      fillRect(wd, 25, 21, 44, 33, 3);
+      fillRect(wd, 32, 27, 34, 29, 2);
+
+      // 北東のボス祭壇島
+      fillRect(wd, 28, 3, 44, 15, 5);
+
+      // 島どうしを結ぶ橋
+      fillRect(wd, 11, 16, 13, 21, 6); // 南西 <-> 北西
+      fillRect(wd, 20, 25, 25, 27, 6); // 南西 <-> 南東
+      fillRect(wd, 21, 8, 28, 10, 6);  // 北西 <-> 北東（西ルート）
+      fillRect(wd, 34, 15, 36, 21, 6); // 南東 <-> 北東（東ルート）
+
+      // 3つのキーアイテムが未コンプリートなら北東への橋に結界（16）
+      const keyCount = getCollectedKeyCount(worldNum);
+      if (keyCount < 3) {
+        wd[19][34] = 16;
+        wd[19][35] = 16;
+        wd[19][36] = 16;
+        wd[8][24] = 16;
+        wd[9][24] = 16;
+        wd[10][24] = 16;
+      }
+
+      // 地下ダンジョン入り口（世界ごとの位置）
+      wd[wData.caveEntrance.y][wData.caveEntrance.x] = 11;
+
+      MAPS.world.data = wd;
+
+      // --- 町マップ（15×12） ---
+      const td = Array.from({ length: 12 }, (_, y) =>
+        Array.from({ length: 15 }, (_, x) => (x === 0 || y === 0 || x === 14 || y === 11 ? 8 : 12))
+      );
+      td[2][7] = 13; // 聖剣屋
+      td[3][3] = 7;  // やどや
+      td[10][7] = 14; // 出口
+      td[2][2] = 2; td[2][12] = 2;
+      MAPS.town.data = td;
+
+      // --- 地下ダンジョン（24×16） ---
+      const cd = Array.from({ length: 16 }, () => Array(24).fill(8));
+      fillRect(cd, 1, 1, 22, 14, 15);
+      // 迷路の壁
+      fillRect(cd, 5, 3, 5, 10, 8);
+      fillRect(cd, 11, 5, 11, 13, 8);
+      fillRect(cd, 16, 2, 16, 9, 8);
+      fillRect(cd, 7, 3, 14, 3, 8);
+      cd[12][9] = 14; // 地上への階段
+      MAPS.cave.data = cd;
+
+      // --- 番人（3体）＋ ラスボス（1体）---
+      activeBosses = wData.guardians.map(g => ({
+        ...g,
+        isGuardian: true,
+        defeated: state.defeatedBosses.includes(g.id)
+      }));
+
+      const bossId = `w${worldNum}_boss`;
+      activeBosses.push({
+        id: bossId,
+        map: 'world',
+        x: 36,
+        y: 8,
+        monsterId: bossId,
+        isGuardian: false,
+        defeated: state.defeatedBosses.includes(bossId)
       });
 
-      MAPS.cave.data[1][1] = state.openedChests.includes(`w${worldNum}_c5`) ? 15 : 9;
-      MAPS.cave.data[1][20] = state.openedChests.includes(`w${worldNum}_c6`) ? 15 : 9;
+      // --- 宝箱 ---
+      activeChests = [
+        { id: `w${worldNum}_c1`, map: 'world', x: 18, y: 23, type: 'gold', amount: 60 * worldNum, msg: `${60 * worldNum} G を てにいれた！` },
+        { id: `w${worldNum}_c2`, map: 'cave', x: 2, y: 2, type: 'berry', amount: 15, msg: 'いのちのきのみ！ さいだいHPが 15 ふえた！' },
+        { id: `w${worldNum}_c3`, map: 'cave', x: 21, y: 2, type: 'magic_nut', amount: 5, msg: 'ふしぎなきのみ！ さいだいMPが 5 ふえた！' }
+      ].map(c => ({ ...c, opened: state.openedChests.includes(c.id) }));
 
-      // 各世界の「3体の番人（キーアイテム守護者）」＋「ラスボス」（世界ごとに異なる位置）
-      const wData = WORLDS[worldNum - 1];
-      const fieldPool = MONSTERS.filter(m => m.world === worldNum && !m.isWorldBoss && !m.id.endsWith('_sub'));
-      const g1Monster = fieldPool[0] || MONSTERS[0];
-      const g2Monster = fieldPool[fieldPool.length - 1] || MONSTERS[1];
-      const subBossId = `w${worldNum}_sub`;
-
-      activeBosses = [
-        // 番人①：地上1体目
-        {
-          id: `boss_w${worldNum}_g1`,
-          map: 'world',
-          monsterId: g1Monster.id,
-          isGuardian: true,
-          guardianTitle: `${wl.g1.label}・${g1Monster.name}`,
-          x: wl.g1.x,
-          y: wl.g1.y,
-          defeated: state.defeatedBosses.includes(`boss_w${worldNum}_g1`)
-        },
-        // 番人②：地上2体目
-        {
-          id: `boss_w${worldNum}_g2`,
-          map: 'world',
-          monsterId: g2Monster.id,
-          isGuardian: true,
-          guardianTitle: `${wl.g2.label}・${g2Monster.name}`,
-          x: wl.g2.x,
-          y: wl.g2.y,
-          defeated: state.defeatedBosses.includes(`boss_w${worldNum}_g2`)
-        },
-        // 番人③：地下ダンジョンの中ボス（世界ごとに地下の別の部屋に配置）
-        {
-          id: `boss_w${worldNum}_sub`,
-          map: 'cave',
-          monsterId: subBossId,
-          isGuardian: true,
-          guardianTitle: `${wl.sub.label}・${(MONSTERS.find(m => m.id === subBossId) || {}).name || 'ちかボス'}`,
-          x: wl.sub.x,
-          y: wl.sub.y,
-          defeated: state.defeatedBosses.includes(`boss_w${worldNum}_sub`)
-        },
-        // ラスボス：北東の祭壇
-        {
-          id: `boss_${wData.bossId}`,
-          map: 'world',
-          monsterId: wData.bossId,
-          isGuardian: false,
-          x: 36,
-          y: 7,
-          defeated: state.clearedWorlds.includes(worldNum)
+      activeChests.forEach(c => {
+        if (!c.opened && MAPS[c.map] && MAPS[c.map].data[c.y]) {
+          MAPS[c.map].data[c.y][c.x] = 9;
         }
-      ];
+      });
     }
 
     // =========================================================
-    // 4. モンスター全18種（段階的強化バランス）＆実績メダル
+    // 4. モンスター全18種（高解像度ベクターイラスト・なめらか曲線＆グラデーション）＆実績メダル
     // =========================================================
     const MONSTERS = [
       // --- 1ばんめの せかい：みどりの 聖剣島 ---
       {
-        id: 'leafslime', name: 'リーフスライム', world: 1, hp: 36, atk: 5, exp: 14, gold: 14,
-        svg: `<svg width="110" height="100" viewBox="0 0 16 16" shape-rendering="crispEdges">
-          <rect x="7" y="1" width="2" height="2" fill="#facc15"/>
-          <rect x="6" y="3" width="4" height="2" fill="#4ade80"/>
-          <rect x="4" y="5" width="8" height="3" fill="#22c55e"/>
-          <rect x="3" y="8" width="10" height="5" fill="#16a34a"/>
-          <rect x="5" y="7" width="2" height="2" fill="#ffffff"/>
-          <rect x="9" y="7" width="2" height="2" fill="#ffffff"/>
-          <rect x="6" y="8" width="1" height="1" fill="#052e16"/>
-          <rect x="10" y="8" width="1" height="1" fill="#052e16"/>
-          <rect x="6" y="11" width="4" height="1" fill="#fde047"/>
+        id: 'lavaslime', name: 'マグマボム', world: 2, hp: 96, atk: 14, exp: 50, gold: 48,
+        svg: `<svg width="136" height="124" viewBox="0 0 120 110" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="g_bomb" cx="38%" cy="32%" r="68%">
+              <stop offset="0%" stop-color="#57534e"/>
+              <stop offset="60%" stop-color="#292524"/>
+              <stop offset="100%" stop-color="#0c0a09"/>
+            </radialGradient>
+            <radialGradient id="g_spark" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#fef08a"/>
+              <stop offset="60%" stop-color="#f97316"/>
+              <stop offset="100%" stop-color="#dc2626"/>
+            </radialGradient>
+          </defs>
+          <ellipse cx="60" cy="96" rx="34" ry="7" fill="#000" opacity="0.34"/>
+          <path d="M60 32 Q66 16 82 18" fill="none" stroke="#d97706" stroke-width="5" stroke-linecap="round"/>
+          <circle cx="84" cy="18" r="11" fill="url(#g_spark)"/>
+          <polygon points="84,2 87,12 97,10 90,18 96,26 86,23 82,33 79,22 69,24 76,17 70,9 80,12" fill="#fef08a"/>
+          <rect x="48" y="28" width="24" height="12" rx="4" fill="#78716c" stroke="#fef08a" stroke-width="2"/>
+          <circle cx="60" cy="64" r="30" fill="url(#g_bomb)" stroke="#fb923c" stroke-width="3"/>
+          <ellipse cx="46" cy="48" rx="9" ry="5" transform="rotate(-30 46 48)" fill="#ffffff" opacity="0.38"/>
+          <path d="M40 58 L54 63 L42 68 Z" fill="#fde047"/>
+          <path d="M80 58 L66 63 L78 68 Z" fill="#fde047"/>
+          <path d="M48 78 Q60 72 72 78" fill="none" stroke="#fb923c" stroke-width="3.5" stroke-linecap="round"/>
         </svg>`
       },
       {
-        id: 'forestwolf', name: 'フォレストウルフ', world: 1, hp: 45, atk: 7, exp: 20, gold: 18,
-        svg: `<svg width="110" height="100" viewBox="0 0 16 16" shape-rendering="crispEdges">
-          <rect x="3" y="2" width="2" height="3" fill="#d97706"/>
-          <rect x="11" y="2" width="2" height="3" fill="#d97706"/>
-          <rect x="4" y="5" width="8" height="5" fill="#92400e"/>
-          <rect x="5" y="6" width="2" height="1" fill="#ef4444"/>
-          <rect x="9" y="6" width="2" height="1" fill="#ef4444"/>
-          <rect x="6" y="8" width="4" height="2" fill="#fef3c7"/>
-          <rect x="4" y="10" width="8" height="4" fill="#78350f"/>
-          <rect x="4" y="14" width="2" height="2" fill="#d97706"/>
-          <rect x="10" y="14" width="2" height="2" fill="#d97706"/>
+        id: 'volcanocrab', name: 'カザンガメ', world: 2, hp: 136, atk: 19, exp: 74, gold: 70,
+        svg: `<svg width="136" height="124" viewBox="0 0 120 110" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="g_shell" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#78716c"/>
+              <stop offset="60%" stop-color="#44403c"/>
+              <stop offset="100%" stop-color="#1c1917"/>
+            </linearGradient>
+            <linearGradient id="g_tskin" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#fb923c"/>
+              <stop offset="100%" stop-color="#b91c1c"/>
+            </linearGradient>
+          </defs>
+          <ellipse cx="60" cy="96" rx="42" ry="7" fill="#000" opacity="0.35"/>
+          <ellipse cx="60" cy="18" rx="14" ry="8" fill="#fef08a" opacity="0.85"/>
+          <ellipse cx="52" cy="12" rx="10" ry="6" fill="#f97316" opacity="0.75"/>
+          <ellipse cx="68" cy="12" rx="10" ry="6" fill="#f97316" opacity="0.75"/>
+          <rect x="28" y="76" width="16" height="16" rx="6" fill="url(#g_tskin)" stroke="#fef08a" stroke-width="2"/>
+          <rect x="76" y="76" width="16" height="16" rx="6" fill="url(#g_tskin)" stroke="#fef08a" stroke-width="2"/>
+          <path d="M22 72 C22 28, 98 28, 98 72 Z" fill="url(#g_shell)" stroke="#fb923c" stroke-width="3"/>
+          <path d="M46 34 L60 22 L74 34 Z" fill="#f97316" stroke="#fef08a" stroke-width="2"/>
+          <path d="M38 56 L60 44 L82 56" fill="none" stroke="#f97316" stroke-width="3" stroke-linecap="round"/>
+          <rect x="22" y="68" width="76" height="12" rx="6" fill="#fde047" stroke="#78350f" stroke-width="2"/>
+          <circle cx="24" cy="64" r="14" fill="url(#g_tskin)" stroke="#fef08a" stroke-width="2.5"/>
+          <circle cx="19" cy="61" r="3.5" fill="#fef08a"/>
+          <circle cx="18" cy="61" r="1.5" fill="#000"/>
+          <path d="M14 70 Q20 74 28 70" fill="none" stroke="#450a0a" stroke-width="2.5" stroke-linecap="round"/>
+        </svg>`
+      },
+      {
+        id: 'thunderslime', name: 'カミナリベル', world: 3, hp: 205, atk: 28, exp: 118, gold: 110,
+        svg: `<svg width="136" height="124" viewBox="0 0 120 110" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="g_bell" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#fef08a"/>
+              <stop offset="55%" stop-color="#f59e0b"/>
+              <stop offset="100%" stop-color="#b45309"/>
+            </linearGradient>
+          </defs>
+          <ellipse cx="60" cy="98" rx="34" ry="6" fill="#000" opacity="0.28"/>
+          <polygon points="24,26 36,26 28,44 38,44 20,66 26,46 16,46" fill="#38bdf8" stroke="#ffffff" stroke-width="1.5"/>
+          <polygon points="96,26 84,26 92,44 82,44 100,66 94,46 104,46" fill="#38bdf8" stroke="#ffffff" stroke-width="1.5"/>
+          <circle cx="60" cy="20" r="8" fill="#fde047" stroke="#78350f" stroke-width="2.5"/>
+          <circle cx="60" cy="86" r="9" fill="#d97706" stroke="#fef08a" stroke-width="2"/>
+          <path d="M40 30 C40 20, 80 20, 80 30 L88 76 L32 76 Z" fill="url(#g_bell)" stroke="#ffffff" stroke-width="3" stroke-linejoin="round"/>
+          <ellipse cx="60" cy="76" rx="28" ry="8" fill="#78350f" stroke="#fef08a" stroke-width="2"/>
+          <circle cx="49" cy="52" r="4.5" fill="#1e3a8a"/>
+          <circle cx="71" cy="52" r="4.5" fill="#1e3a8a"/>
+          <circle cx="47.5" cy="50.5" r="1.8" fill="#ffffff"/>
+          <circle cx="69.5" cy="50.5" r="1.8" fill="#ffffff"/>
+          <path d="M51 64 Q60 70 69 64" fill="none" stroke="#1e3a8a" stroke-width="3" stroke-linecap="round"/>
+        </svg>`
+      },
+      {
+        id: 'starslime', name: 'ホシドケイ', world: 5, hp: 420, atk: 43, exp: 265, gold: 245,
+        svg: `<svg width="136" height="124" viewBox="0 0 120 110" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="g_clock" cx="40%" cy="35%" r="65%">
+              <stop offset="0%" stop-color="#f8fafc"/>
+              <stop offset="65%" stop-color="#e0e7ff"/>
+              <stop offset="100%" stop-color="#a5b4fc"/>
+            </radialGradient>
+            <linearGradient id="g_rim" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#fde047"/>
+              <stop offset="100%" stop-color="#a855f7"/>
+            </linearGradient>
+          </defs>
+          <ellipse cx="60" cy="98" rx="34" ry="6" fill="#000" opacity="0.32"/>
+          <circle cx="28" cy="24" r="10" fill="#fde047" stroke="#78350f" stroke-width="2.5"/>
+          <circle cx="92" cy="24" r="10" fill="#fde047" stroke="#78350f" stroke-width="2.5"/>
+          <circle cx="60" cy="58" r="34" fill="url(#g_rim)" stroke="#ffffff" stroke-width="3"/>
+          <circle cx="60" cy="58" r="26" fill="url(#g_clock)" stroke="#4c1d95" stroke-width="2.5"/>
+          <line x1="60" y1="58" x2="60" y2="38" stroke="#dc2626" stroke-width="3.5" stroke-linecap="round"/>
+          <line x1="60" y1="58" x2="76" y2="58" stroke="#1e1b4b" stroke-width="3.5" stroke-linecap="round"/>
+          <circle cx="60" cy="58" r="4" fill="#fde047" stroke="#1e1b4b" stroke-width="1.5"/>
+          <circle cx="48" cy="48" r="3" fill="#4c1d95"/>
+          <circle cx="72" cy="48" r="3" fill="#4c1d95"/>
+          <path d="M52 72 Q60 77 68 72" fill="none" stroke="#4c1d95" stroke-width="2.5" stroke-linecap="round"/>
+        </svg>`
+      },
+      {
+        id: 'pebblerock', name: 'イワコロ', world: 1, hp: 48, atk: 6, exp: 18, gold: 20,
+        svg: `<svg width="136" height="124" viewBox="0 0 120 110" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="g_peb" cx="35%" cy="30%" r="70%">
+              <stop offset="0%" stop-color="#d6d3d1"/>
+              <stop offset="60%" stop-color="#78716c"/>
+              <stop offset="100%" stop-color="#292524"/>
+            </radialGradient>
+          </defs>
+          <ellipse cx="60" cy="96" rx="34" ry="7" fill="#000" opacity="0.32"/>
+          <path d="M26 70 C20 42, 42 22, 66 26 C92 30, 100 54, 92 78 C86 94, 34 94, 26 70 Z" fill="url(#g_peb)" stroke="#ffffff" stroke-width="3"/>
+          <path d="M44 36 C56 32, 74 36, 80 46" fill="none" stroke="#a8a29e" stroke-width="3" stroke-linecap="round"/>
+          <ellipse cx="48" cy="60" rx="6" ry="7" fill="#fef08a" stroke="#1c1917" stroke-width="2"/>
+          <ellipse cx="72" cy="60" rx="6" ry="7" fill="#fef08a" stroke="#1c1917" stroke-width="2"/>
+          <circle cx="49" cy="60" r="3" fill="#000"/>
+          <circle cx="71" cy="60" r="3" fill="#000"/>
+          <path d="M48 76 L72 76" stroke="#1c1917" stroke-width="3.5" stroke-linecap="round"/>
+        </svg>`
+      },
+      {
+        id: 'vinefairy', name: 'ツルノセイ', world: 1, hp: 42, atk: 8, exp: 22, gold: 21,
+        svg: `<svg width="136" height="124" viewBox="0 0 120 110" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="g_vine" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#bef264"/>
+              <stop offset="100%" stop-color="#15803d"/>
+            </linearGradient>
+          </defs>
+          <ellipse cx="60" cy="96" rx="28" ry="6" fill="#000" opacity="0.26"/>
+          <path d="M46 46 C20 20, 8 44, 34 58 Z" fill="#fef08a" opacity="0.8" stroke="#84cc16" stroke-width="2"/>
+          <path d="M74 46 C100 20, 112 44, 86 58 Z" fill="#fef08a" opacity="0.8" stroke="#84cc16" stroke-width="2"/>
+          <path d="M60 34 C82 34, 84 82, 60 90 C36 82, 38 34, 60 34 Z" fill="url(#g_vine)" stroke="#ffffff" stroke-width="3"/>
+          <circle cx="52" cy="54" r="4" fill="#14532d"/>
+          <circle cx="68" cy="54" r="4" fill="#14532d"/>
+          <circle cx="51" cy="52" r="1.5" fill="#ffffff"/>
+          <circle cx="67" cy="52" r="1.5" fill="#ffffff"/>
+          <path d="M52 68 Q60 74 68 68" fill="none" stroke="#fef08a" stroke-width="3" stroke-linecap="round"/>
+        </svg>`
+      },
+      {
+        id: 'forestwolf', name: 'フォレストウルフ', world: 1, hp: 52, atk: 9, exp: 25, gold: 24,
+        svg: `<svg width="136" height="124" viewBox="0 0 120 110" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="g_wolf" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#94a3b8"/>
+              <stop offset="60%" stop-color="#475569"/>
+              <stop offset="100%" stop-color="#1e293b"/>
+            </linearGradient>
+          </defs>
+          <ellipse cx="60" cy="96" rx="34" ry="7" fill="#000" opacity="0.34"/>
+          <polygon points="34,42 26,16 50,30" fill="#475569" stroke="#e2e8f0" stroke-width="2.5" stroke-linejoin="round"/>
+          <polygon points="86,42 94,16 70,30" fill="#475569" stroke="#e2e8f0" stroke-width="2.5" stroke-linejoin="round"/>
+          <polygon points="36,38 32,24 46,32" fill="#86efac"/>
+          <polygon points="84,38 88,24 74,32" fill="#86efac"/>
+          <ellipse cx="60" cy="60" rx="30" ry="26" fill="url(#g_wolf)" stroke="#f8fafc" stroke-width="3"/>
+          <path d="M40 62 Q60 52 80 62 Q74 84 60 86 Q46 84 40 62 Z" fill="#e2e8f0"/>
+          <path d="M42 52 L54 56 L44 60 Z" fill="#facc15"/>
+          <path d="M78 52 L66 56 L76 60 Z" fill="#facc15"/>
+          <circle cx="48" cy="56" r="2" fill="#000"/>
+          <circle cx="72" cy="56" r="2" fill="#000"/>
+          <polygon points="55,66 65,66 60,72" fill="#0f172a"/>
+          <path d="M50 76 L54 81 L60 76 L66 81 L70 76" fill="none" stroke="#0f172a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>`
       },
       {
         id: 'thornbee', name: 'ニードルホーネット', world: 1, hp: 55, atk: 9, exp: 26, gold: 24,
-        svg: `<svg width="110" height="100" viewBox="0 0 16 16" shape-rendering="crispEdges">
-          <rect x="2" y="3" width="4" height="3" fill="#e0f2fe"/>
-          <rect x="10" y="3" width="4" height="3" fill="#e0f2fe"/>
-          <rect x="5" y="4" width="6" height="4" fill="#facc15"/>
-          <rect x="6" y="5" width="1" height="2" fill="#ef4444"/>
-          <rect x="9" y="5" width="1" height="2" fill="#ef4444"/>
-          <rect x="5" y="8" width="6" height="2" fill="#1e293b"/>
-          <rect x="6" y="10" width="4" height="2" fill="#facc15"/>
-          <rect x="7" y="12" width="2" height="3" fill="#94a3b8"/>
+        svg: `<svg width="136" height="124" viewBox="0 0 120 110" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="g_bee" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#fef08a"/>
+              <stop offset="60%" stop-color="#f59e0b"/>
+              <stop offset="100%" stop-color="#78350f"/>
+            </linearGradient>
+            <linearGradient id="g_wing" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#ffffff" stop-opacity="0.9"/>
+              <stop offset="100%" stop-color="#7dd3fc" stop-opacity="0.55"/>
+            </linearGradient>
+          </defs>
+          <ellipse cx="60" cy="99" rx="28" ry="6" fill="#000" opacity="0.28"/>
+          <path d="M52 40 C26 12, 4 22, 16 42 C24 54, 44 50, 52 46 Z" fill="url(#g_wing)" stroke="#e0f2fe" stroke-width="2.5"/>
+          <path d="M68 40 C94 12, 116 22, 104 42 C96 54, 76 50, 68 46 Z" fill="url(#g_wing)" stroke="#e0f2fe" stroke-width="2.5"/>
+          <path d="M60 72 L52 94 L60 100 L68 94 Z" fill="#cbd5e1" stroke="#334155" stroke-width="2"/>
+          <ellipse cx="60" cy="68" rx="22" ry="20" fill="url(#g_bee)" stroke="#ffffff" stroke-width="2.5"/>
+          <path d="M40 62 Q60 68 80 62" fill="none" stroke="#1e293b" stroke-width="6"/>
+          <path d="M42 74 Q60 80 78 74" fill="none" stroke="#1e293b" stroke-width="6"/>
+          <circle cx="60" cy="40" r="18" fill="url(#g_bee)" stroke="#ffffff" stroke-width="2.5"/>
+          <ellipse cx="52" cy="40" rx="6" ry="8" fill="#ef4444" stroke="#450a0a" stroke-width="1.5"/>
+          <ellipse cx="68" cy="40" rx="6" ry="8" fill="#ef4444" stroke="#450a0a" stroke-width="1.5"/>
+          <circle cx="50" cy="37" r="2.2" fill="#ffffff"/>
+          <circle cx="66" cy="37" r="2.2" fill="#ffffff"/>
+          <path d="M52 24 Q44 10 38 14" fill="none" stroke="#1e293b" stroke-width="3" stroke-linecap="round"/>
+          <path d="M68 24 Q76 10 82 14" fill="none" stroke="#1e293b" stroke-width="3" stroke-linecap="round"/>
+        </svg>`
+      },
+      {
+        id: 'kabutomushi', name: 'モリカブト', world: 1, hp: 58, atk: 9, exp: 28, gold: 26,
+        svg: `<svg width="136" height="124" viewBox="0 0 120 110" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="g_kabuto" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#92400e"/>
+              <stop offset="60%" stop-color="#451a03"/>
+              <stop offset="100%" stop-color="#1c1917"/>
+            </linearGradient>
+          </defs>
+          <ellipse cx="60" cy="96" rx="34" ry="7" fill="#000" opacity="0.34"/>
+          <path d="M60 46 L60 12 L48 22 L60 28 L72 22 L60 12" fill="#f59e0b" stroke="#fef08a" stroke-width="2" stroke-linejoin="round"/>
+          <ellipse cx="60" cy="68" rx="28" ry="24" fill="url(#g_kabuto)" stroke="#fde68a" stroke-width="3"/>
+          <ellipse cx="48" cy="56" rx="8" ry="4" transform="rotate(-25 48 56)" fill="#ffffff" opacity="0.35"/>
+          <circle cx="48" cy="66" r="4" fill="#fef08a"/>
+          <circle cx="72" cy="66" r="4" fill="#fef08a"/>
+          <circle cx="48" cy="66" r="1.8" fill="#000"/>
+          <circle cx="72" cy="66" r="1.8" fill="#000"/>
+        </svg>`
+      },
+      {
+        id: 'willowisp', name: 'モリノオニビ', world: 1, hp: 50, atk: 10, exp: 27, gold: 25,
+        svg: `<svg width="136" height="124" viewBox="0 0 120 110" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="g_wisp1_outer" cx="50%" cy="55%" r="55%">
+              <stop offset="0%" stop-color="#38bdf8"/>
+              <stop offset="65%" stop-color="#0284c7"/>
+              <stop offset="100%" stop-color="#1e3a8a"/>
+            </radialGradient>
+            <radialGradient id="g_wisp1_core" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#ffffff"/>
+              <stop offset="60%" stop-color="#bae6fd"/>
+              <stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          <ellipse cx="60" cy="96" rx="26" ry="5" fill="#000" opacity="0.24"/>
+          <path d="M60 6 C68 24, 72 30, 82 20 C80 34, 88 38, 96 36 C86 48, 94 58, 92 70 C88 86, 76 92, 60 92 C44 92, 32 86, 28 70 C26 58, 34 48, 24 36 C32 38, 40 34, 38 20 C48 30, 52 24, 60 6 Z" fill="url(#g_wisp1_outer)" stroke="#bae6fd" stroke-width="2.5" stroke-linejoin="round"/>
+          <path d="M60 22 C66 36, 74 44, 76 58 C78 72, 70 84, 60 84 C50 84, 42 72, 44 58 C46 44, 54 36, 60 22 Z" fill="url(#g_wisp1_core)"/>
+          <circle cx="24" cy="24" r="3" fill="#7dd3fc" opacity="0.9"/>
+          <circle cx="96" cy="22" r="2.5" fill="#e0f2fe" opacity="0.9"/>
+          <circle cx="88" cy="14" r="2" fill="#38bdf8" opacity="0.8"/>
+          <path d="M44 58 L54 62 L46 66 Z" fill="#0c4a6e"/>
+          <path d="M76 58 L66 62 L74 66 Z" fill="#0c4a6e"/>
+          <circle cx="48" cy="61" r="1.8" fill="#ffffff"/>
+          <circle cx="72" cy="61" r="1.8" fill="#ffffff"/>
+          <path d="M51 75 Q60 82 69 75" fill="none" stroke="#0c4a6e" stroke-width="2.6" stroke-linecap="round"/>
         </svg>`
       },
       {
         id: 'w1_sub', name: 'モリノガーディアン', world: 1, hp: 105, atk: 13, exp: 65, gold: 75,
-        svg: `<svg width="110" height="100" viewBox="0 0 16 16" shape-rendering="crispEdges">
-          <rect x="2" y="2" width="12" height="3" fill="#15803d"/>
-          <rect x="4" y="5" width="8" height="4" fill="#713f12"/>
-          <rect x="5" y="6" width="2" height="1" fill="#facc15"/>
-          <rect x="9" y="6" width="2" height="1" fill="#facc15"/>
-          <rect x="2" y="9" width="12" height="5" fill="#57534e"/>
-          <rect x="6" y="10" width="4" height="3" fill="#4ade80"/>
-          <rect x="4" y="14" width="3" height="2" fill="#44403c"/>
-          <rect x="9" y="14" width="3" height="2" fill="#44403c"/>
+        svg: `<svg width="136" height="124" viewBox="0 0 120 110" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="g_moss" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#4ade80"/>
+              <stop offset="100%" stop-color="#14532d"/>
+            </linearGradient>
+            <linearGradient id="g_rock" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#a8a29e"/>
+              <stop offset="100%" stop-color="#44403c"/>
+            </linearGradient>
+          </defs>
+          <ellipse cx="60" cy="99" rx="44" ry="8" fill="#000" opacity="0.35"/>
+          <rect x="20" y="42" width="18" height="44" rx="8" fill="url(#g_rock)" stroke="#fef3c7" stroke-width="2.5"/>
+          <rect x="82" y="42" width="18" height="44" rx="8" fill="url(#g_rock)" stroke="#fef3c7" stroke-width="2.5"/>
+          <rect x="34" y="34" width="52" height="58" rx="14" fill="url(#g_rock)" stroke="#ffffff" stroke-width="3"/>
+          <path d="M26 38 C24 14, 52 8, 60 12 C72 8, 96 14, 94 38 C82 44, 38 44, 26 38 Z" fill="url(#g_moss)" stroke="#dcfce7" stroke-width="2.5"/>
+          <circle cx="60" cy="68" r="11" fill="#4ade80" stroke="#dcfce7" stroke-width="2.5"/>
+          <circle cx="60" cy="68" r="5" fill="#fef08a"/>
+          <ellipse cx="48" cy="48" rx="6" ry="4" fill="#fde047"/>
+          <ellipse cx="72" cy="48" rx="6" ry="4" fill="#fde047"/>
+          <circle cx="48" cy="48" r="2" fill="#78350f"/>
+          <circle cx="72" cy="48" r="2" fill="#78350f"/>
         </svg>`
       },
       {
         id: 'w1_boss', name: 'もりりゅうヴェルデ', world: 1, isWorldBoss: true, hp: 175, atk: 17, exp: 145, gold: 180,
-        svg: `<svg width="110" height="100" viewBox="0 0 16 16" shape-rendering="crispEdges">
-          <rect x="2" y="1" width="3" height="3" fill="#facc15"/>
-          <rect x="11" y="1" width="3" height="3" fill="#facc15"/>
-          <rect x="4" y="3" width="8" height="5" fill="#16a34a"/>
-          <rect x="5" y="5" width="2" height="1" fill="#ef4444"/>
-          <rect x="9" y="5" width="2" height="1" fill="#ef4444"/>
-          <rect x="1" y="6" width="3" height="6" fill="#4ade80"/>
-          <rect x="12" y="6" width="3" height="6" fill="#4ade80"/>
-          <rect x="4" y="8" width="8" height="6" fill="#15803d"/>
-          <rect x="6" y="9" width="4" height="4" fill="#fde047"/>
+        svg: `<svg width="144" height="130" viewBox="0 0 120 110" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="g_vdrg" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#4ade80"/>
+              <stop offset="55%" stop-color="#16a34a"/>
+              <stop offset="100%" stop-color="#052e16"/>
+            </linearGradient>
+            <linearGradient id="g_vwng" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#bef264"/>
+              <stop offset="100%" stop-color="#15803d"/>
+            </linearGradient>
+          </defs>
+          <ellipse cx="60" cy="99" rx="46" ry="8" fill="#000" opacity="0.38"/>
+          <path d="M36 52 C8 34, 4 14, 24 22 C30 34, 38 40, 46 44 Z" fill="url(#g_vwng)" stroke="#fef08a" stroke-width="2.5"/>
+          <path d="M84 52 C112 34, 116 14, 96 22 C90 34, 82 40, 74 44 Z" fill="url(#g_vwng)" stroke="#fef08a" stroke-width="2.5"/>
+          <path d="M36 90 C28 60, 40 34, 60 34 C80 34, 92 60, 84 90 Z" fill="url(#g_vdrg)" stroke="#ffffff" stroke-width="3"/>
+          <ellipse cx="60" cy="72" rx="16" ry="20" fill="#fef08a"/>
+          <path d="M46 64 Q60 68 74 64 M46 74 Q60 78 74 74" stroke="#ca8a04" stroke-width="2"/>
+          <path d="M40 28 L34 8 L50 20 Z" fill="#facc15" stroke="#78350f" stroke-width="2"/>
+          <path d="M80 28 L86 8 L70 20 Z" fill="#facc15" stroke="#78350f" stroke-width="2"/>
+          <ellipse cx="60" cy="34" rx="22" ry="18" fill="url(#g_vdrg)" stroke="#ffffff" stroke-width="3"/>
+          <path d="M42 32 L54 35 L46 39 Z" fill="#ef4444"/>
+          <path d="M78 32 L66 35 L74 39 Z" fill="#ef4444"/>
+          <circle cx="48" cy="34" r="1.8" fill="#ffffff"/>
+          <circle cx="72" cy="34" r="1.8" fill="#ffffff"/>
+          <path d="M50 44 Q60 50 70 44" fill="none" stroke="#fef08a" stroke-width="2.5"/>
         </svg>`
       },
 
       // --- 2ばんめの せかい：しゃくねつの 火山島 ---
       {
         id: 'magmaimp', name: 'マグマインプ', world: 2, hp: 105, atk: 15, exp: 55, gold: 52,
-        svg: `<svg width="110" height="100" viewBox="0 0 16 16" shape-rendering="crispEdges">
-          <rect x="3" y="2" width="2" height="2" fill="#fde047"/>
-          <rect x="11" y="2" width="2" height="2" fill="#fde047"/>
-          <rect x="4" y="4" width="8" height="5" fill="#dc2626"/>
-          <rect x="5" y="6" width="2" height="1" fill="#fef08a"/>
-          <rect x="9" y="6" width="2" height="1" fill="#fef08a"/>
-          <rect x="3" y="9" width="10" height="5" fill="#f97316"/>
-          <rect x="5" y="14" width="2" height="2" fill="#991b1b"/>
-          <rect x="9" y="14" width="2" height="2" fill="#991b1b"/>
+        svg: `<svg width="136" height="124" viewBox="0 0 120 110" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="g_imp" cx="40%" cy="30%" r="70%">
+              <stop offset="0%" stop-color="#fde047"/>
+              <stop offset="45%" stop-color="#f97316"/>
+              <stop offset="100%" stop-color="#991b1b"/>
+            </radialGradient>
+          </defs>
+          <ellipse cx="60" cy="98" rx="34" ry="7" fill="#000" opacity="0.32"/>
+          <path d="M60 12 C76 28, 96 48, 92 74 C88 92, 74 96, 60 96 C46 96, 32 92, 28 74 C24 48, 44 28, 60 12 Z" fill="url(#g_imp)" stroke="#fef08a" stroke-width="3"/>
+          <ellipse cx="44" cy="48" rx="9" ry="5" transform="rotate(-30 44 48)" fill="#ffffff" opacity="0.5"/>
+          <path d="M40 58 L54 62 L44 68 Z" fill="#fef08a"/>
+          <path d="M80 58 L66 62 L76 68 Z" fill="#fef08a"/>
+          <circle cx="48" cy="62" r="2.2" fill="#7f1d1d"/>
+          <circle cx="72" cy="62" r="2.2" fill="#7f1d1d"/>
+          <path d="M46 78 Q60 88 74 78" fill="none" stroke="#fef08a" stroke-width="3.5" stroke-linecap="round"/>
+        </svg>`
+      },
+      {
+        id: 'lavaslime', name: 'ヒノタマスライム', world: 2, hp: 96, atk: 14, exp: 50, gold: 48,
+        svg: `<svg width="136" height="124" viewBox="0 0 120 110" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="g_lslm" cx="38%" cy="32%" r="65%">
+              <stop offset="0%" stop-color="#fef08a"/>
+              <stop offset="55%" stop-color="#f97316"/>
+              <stop offset="100%" stop-color="#b91c1c"/>
+            </radialGradient>
+          </defs>
+          <ellipse cx="60" cy="96" rx="36" ry="7" fill="#000" opacity="0.32"/>
+          <path d="M60 20 C88 26, 100 60, 96 80 C92 94, 76 96, 60 96 C44 96, 28 94, 24 80 C20 60, 32 26, 60 20 Z" fill="url(#g_lslm)" stroke="#fef08a" stroke-width="3"/>
+          <ellipse cx="42" cy="46" rx="10" ry="5" transform="rotate(-25 42 46)" fill="#ffffff" opacity="0.5"/>
+          <circle cx="48" cy="64" r="5" fill="#7f1d1d"/>
+          <circle cx="72" cy="64" r="5" fill="#7f1d1d"/>
+          <circle cx="46.5" cy="62" r="2" fill="#ffffff"/>
+          <circle cx="70.5" cy="62" r="2" fill="#ffffff"/>
+          <path d="M50 78 Q60 86 70 78" fill="none" stroke="#fef08a" stroke-width="3" stroke-linecap="round"/>
+        </svg>`
+      },
+      {
+        id: 'magmabat', name: 'ヨウガンコウモリ', world: 2, hp: 112, atk: 17, exp: 60, gold: 56,
+        svg: `<svg width="136" height="124" viewBox="0 0 120 110" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="g_bat" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#f97316"/>
+              <stop offset="100%" stop-color="#7f1d1d"/>
+            </linearGradient>
+          </defs>
+          <ellipse cx="60" cy="96" rx="30" ry="6" fill="#000" opacity="0.28"/>
+          <path d="M44 48 C18 22, 6 38, 16 66 C26 58, 36 60, 44 62 Z" fill="url(#g_bat)" stroke="#fef08a" stroke-width="2"/>
+          <path d="M76 48 C102 22, 114 38, 104 66 C94 58, 84 60, 76 62 Z" fill="url(#g_bat)" stroke="#fef08a" stroke-width="2"/>
+          <circle cx="60" cy="54" r="20" fill="#450a0a" stroke="#fb923c" stroke-width="3"/>
+          <polygon points="46,38 42,20 56,34" fill="#450a0a" stroke="#fb923c" stroke-width="2"/>
+          <polygon points="74,38 78,20 64,34" fill="#450a0a" stroke="#fb923c" stroke-width="2"/>
+          <circle cx="52" cy="52" r="4" fill="#fde047"/>
+          <circle cx="68" cy="52" r="4" fill="#fde047"/>
+          <path d="M52 64 Q60 69 68 64" fill="none" stroke="#fef08a" stroke-width="2"/>
         </svg>`
       },
       {
         id: 'blazegolem', name: 'ブレイズゴーレム', world: 2, hp: 128, atk: 18, exp: 70, gold: 66,
-        svg: `<svg width="110" height="100" viewBox="0 0 16 16" shape-rendering="crispEdges">
-          <rect x="4" y="2" width="8" height="4" fill="#44403c"/>
-          <rect x="5" y="4" width="2" height="1" fill="#fde047"/>
-          <rect x="9" y="4" width="2" height="1" fill="#fde047"/>
-          <rect x="2" y="6" width="12" height="7" fill="#57534e"/>
-          <rect x="6" y="7" width="4" height="4" fill="#ea580c"/>
-          <rect x="4" y="13" width="3" height="2" fill="#292524"/>
-          <rect x="9" y="13" width="3" height="2" fill="#292524"/>
+        svg: `<svg width="136" height="124" viewBox="0 0 120 110" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="g_lava_core" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#fef08a"/>
+              <stop offset="50%" stop-color="#f97316"/>
+              <stop offset="100%" stop-color="#dc2626"/>
+            </linearGradient>
+          </defs>
+          <ellipse cx="60" cy="99" rx="44" ry="8" fill="#000" opacity="0.35"/>
+          <rect x="18" y="38" width="18" height="46" rx="7" fill="#44403c" stroke="#fb923c" stroke-width="2.5"/>
+          <rect x="84" y="38" width="18" height="46" rx="7" fill="#44403c" stroke="#fb923c" stroke-width="2.5"/>
+          <rect x="34" y="26" width="52" height="66" rx="14" fill="#292524" stroke="#fb923c" stroke-width="3"/>
+          <path d="M42 60 Q60 44 78 60 Q60 86 42 60 Z" fill="url(#g_lava_core)"/>
+          <ellipse cx="48" cy="40" rx="7" ry="4" fill="#fde047"/>
+          <ellipse cx="72" cy="40" rx="7" ry="4" fill="#fde047"/>
+        </svg>`
+      },
+      {
+        id: 'flamelizard', name: 'ホノオトカゲ', world: 2, hp: 118, atk: 16, exp: 63, gold: 60,
+        svg: `<svg width="136" height="124" viewBox="0 0 120 110" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="g_fliz" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#fb923c"/>
+              <stop offset="100%" stop-color="#b91c1c"/>
+            </linearGradient>
+          </defs>
+          <ellipse cx="60" cy="96" rx="34" ry="7" fill="#000" opacity="0.32"/>
+          <path d="M82 70 C104 66, 108 42, 96 34 C94 46, 86 56, 78 60 Z" fill="#fde047" stroke="#f97316" stroke-width="2"/>
+          <ellipse cx="56" cy="64" rx="28" ry="24" fill="url(#g_fliz)" stroke="#fef08a" stroke-width="3"/>
+          <circle cx="44" cy="40" r="18" fill="url(#g_fliz)" stroke="#fef08a" stroke-width="3"/>
+          <circle cx="38" cy="38" r="4" fill="#fef08a"/>
+          <circle cx="52" cy="38" r="4" fill="#fef08a"/>
+          <circle cx="38" cy="38" r="2" fill="#000"/>
+          <circle cx="52" cy="38" r="2" fill="#000"/>
+          <path d="M38 48 Q45 53 52 48" fill="none" stroke="#fef08a" stroke-width="2.5"/>
+        </svg>`
+      },
+      {
+        id: 'volcanocrab', name: 'カザンクラブ', world: 2, hp: 136, atk: 19, exp: 74, gold: 70,
+        svg: `<svg width="136" height="124" viewBox="0 0 120 110" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="g_vcrb" cx="45%" cy="35%" r="65%">
+              <stop offset="0%" stop-color="#fb923c"/>
+              <stop offset="60%" stop-color="#991b1b"/>
+              <stop offset="100%" stop-color="#450a0a"/>
+            </radialGradient>
+          </defs>
+          <ellipse cx="60" cy="96" rx="40" ry="7" fill="#000" opacity="0.34"/>
+          <path d="M22 44 C8 26, 12 10, 28 20 Z" fill="url(#g_vcrb)" stroke="#fde047" stroke-width="2.5"/>
+          <path d="M98 44 C112 26, 108 10, 92 20 Z" fill="url(#g_vcrb)" stroke="#fde047" stroke-width="2.5"/>
+          <ellipse cx="60" cy="64" rx="34" ry="24" fill="url(#g_vcrb)" stroke="#fde047" stroke-width="3"/>
+          <circle cx="46" cy="58" r="4.5" fill="#fde047"/>
+          <circle cx="74" cy="58" r="4.5" fill="#fde047"/>
+          <circle cx="46" cy="58" r="2" fill="#000"/>
+          <circle cx="74" cy="58" r="2" fill="#000"/>
+          <path d="M48 72 Q60 78 72 72" fill="none" stroke="#fef08a" stroke-width="3"/>
         </svg>`
       },
       {
         id: 'w2_sub', name: 'フレイムキメラ', world: 2, hp: 195, atk: 21, exp: 110, gold: 120,
-        svg: `<svg width="110" height="100" viewBox="0 0 16 16" shape-rendering="crispEdges">
-          <rect x="2" y="2" width="4" height="4" fill="#f97316"/>
-          <rect x="10" y="2" width="4" height="4" fill="#9333ea"/>
-          <rect x="4" y="5" width="8" height="4" fill="#b91c1c"/>
-          <rect x="5" y="6" width="2" height="1" fill="#fef08a"/>
-          <rect x="9" y="6" width="2" height="1" fill="#fef08a"/>
-          <rect x="3" y="9" width="10" height="5" fill="#dc2626"/>
-          <rect x="6" y="10" width="4" height="3" fill="#fb923c"/>
+        svg: `<svg width="136" height="124" viewBox="0 0 120 110" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="g_chim" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#f97316"/>
+              <stop offset="100%" stop-color="#991b1b"/>
+            </linearGradient>
+          </defs>
+          <ellipse cx="60" cy="98" rx="42" ry="7" fill="#000" opacity="0.35"/>
+          <path d="M24 44 C6 18, 28 6, 40 28 Z" fill="#f97316" stroke="#fef08a" stroke-width="2"/>
+          <path d="M96 44 C114 18, 92 6, 80 28 Z" fill="#9333ea" stroke="#f5d0fe" stroke-width="2"/>
+          <ellipse cx="60" cy="64" rx="30" ry="26" fill="url(#g_chim)" stroke="#fef08a" stroke-width="3"/>
+          <circle cx="44" cy="40" r="14" fill="#fb923c" stroke="#ffffff" stroke-width="2.5"/>
+          <circle cx="76" cy="40" r="14" fill="#a855f7" stroke="#ffffff" stroke-width="2.5"/>
+          <circle cx="44" cy="39" r="3" fill="#fef08a"/>
+          <circle cx="76" cy="39" r="3" fill="#fef08a"/>
+          <path d="M48 74 Q60 82 72 74" fill="none" stroke="#fef08a" stroke-width="3"/>
         </svg>`
       },
       {
         id: 'w2_boss', name: 'ほのおりゅうイフリート', world: 2, isWorldBoss: true, hp: 315, atk: 25, exp: 230, gold: 270,
-        svg: `<svg width="110" height="100" viewBox="0 0 16 16" shape-rendering="crispEdges">
-          <rect x="2" y="1" width="3" height="3" fill="#facc15"/><rect x="11" y="1" width="3" height="3" fill="#facc15"/>
-          <rect x="4" y="3" width="8" height="5" fill="#991b1b"/><rect x="5" y="5" width="2" height="1" fill="#ffffff"/>
-          <rect x="9" y="5" width="2" height="1" fill="#ffffff"/><rect x="1" y="6" width="3" height="6" fill="#f97316"/>
-          <rect x="12" y="6" width="3" height="6" fill="#f97316"/><rect x="4" y="8" width="8" height="6" fill="#dc2626"/>
-          <rect x="6" y="9" width="4" height="4" fill="#fef08a"/>
+        svg: `<svg width="144" height="130" viewBox="0 0 120 110" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="g_ifrit" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#f97316"/>
+              <stop offset="50%" stop-color="#dc2626"/>
+              <stop offset="100%" stop-color="#450a0a"/>
+            </linearGradient>
+          </defs>
+          <ellipse cx="60" cy="99" rx="46" ry="8" fill="#000" opacity="0.4"/>
+          <path d="M36 52 C4 28, 6 6, 26 20 C34 32, 42 40, 48 44 Z" fill="#fb923c" stroke="#fef08a" stroke-width="2.5"/>
+          <path d="M84 52 C116 28, 114 6, 94 20 C86 32, 78 40, 72 44 Z" fill="#fb923c" stroke="#fef08a" stroke-width="2.5"/>
+          <path d="M34 90 C28 58, 42 32, 60 32 C78 32, 92 58, 86 90 Z" fill="url(#g_ifrit)" stroke="#fef08a" stroke-width="3"/>
+          <ellipse cx="60" cy="72" rx="16" ry="20" fill="#fde047"/>
+          <path d="M38 28 L30 6 L48 18 Z" fill="#facc15" stroke="#7f1d1d" stroke-width="2"/>
+          <path d="M82 28 L90 6 L72 18 Z" fill="#facc15" stroke="#7f1d1d" stroke-width="2"/>
+          <ellipse cx="60" cy="34" rx="22" ry="18" fill="url(#g_ifrit)" stroke="#fef08a" stroke-width="3"/>
+          <path d="M42 32 L54 35 L46 39 Z" fill="#ffffff"/>
+          <path d="M78 32 L66 35 L74 39 Z" fill="#ffffff"/>
+          <path d="M48 44 Q60 52 72 44" fill="none" stroke="#fef08a" stroke-width="3"/>
         </svg>`
       },
 
       // --- 3ばんめの せかい：雲上の 天空島 ---
       {
         id: 'cloudwisp', name: 'クラウドウィスプ', world: 3, hp: 185, atk: 24, exp: 105, gold: 98,
-        svg: `<svg width="110" height="100" viewBox="0 0 16 16" shape-rendering="crispEdges">
-          <rect x="5" y="3" width="6" height="3" fill="#f8fafc"/><rect x="3" y="6" width="10" height="5" fill="#bae6fd"/>
-          <rect x="5" y="7" width="2" height="2" fill="#0284c7"/><rect x="9" y="7" width="2" height="2" fill="#0284c7"/>
-          <rect x="6" y="11" width="4" height="3" fill="#fde047"/>
+        svg: `<svg width="136" height="124" viewBox="0 0 120 110" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="g_cloud" cx="40%" cy="30%" r="70%">
+              <stop offset="0%" stop-color="#ffffff"/>
+              <stop offset="65%" stop-color="#bae6fd"/>
+              <stop offset="100%" stop-color="#38bdf8"/>
+            </radialGradient>
+          </defs>
+          <ellipse cx="60" cy="96" rx="34" ry="6" fill="#000" opacity="0.22"/>
+          <path d="M32 66 C18 66, 18 44, 34 42 C38 22, 68 18, 78 36 C96 34, 102 62, 86 68 C82 82, 38 82, 32 66 Z" fill="url(#g_cloud)" stroke="#ffffff" stroke-width="3"/>
+          <circle cx="48" cy="54" r="5" fill="#0284c7"/>
+          <circle cx="72" cy="54" r="5" fill="#0284c7"/>
+          <circle cx="46.5" cy="52" r="2" fill="#ffffff"/>
+          <circle cx="70.5" cy="52" r="2" fill="#ffffff"/>
+          <path d="M52 66 Q60 72 68 66" fill="none" stroke="#0284c7" stroke-width="3" stroke-linecap="round"/>
+          <polygon points="56,78 64,78 60,90" fill="#fde047"/>
+        </svg>`
+      },
+      {
+        id: 'skyfairy', name: 'ソラノフェアリー', world: 3, hp: 170, atk: 23, exp: 96, gold: 90,
+        svg: `<svg width="136" height="124" viewBox="0 0 120 110" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="g_sfry" cx="40%" cy="30%" r="70%">
+              <stop offset="0%" stop-color="#ffffff"/>
+              <stop offset="60%" stop-color="#7dd3fc"/>
+              <stop offset="100%" stop-color="#0284c7"/>
+            </radialGradient>
+          </defs>
+          <ellipse cx="60" cy="96" rx="28" ry="6" fill="#000" opacity="0.22"/>
+          <path d="M46 48 C18 22, 6 44, 34 58 Z" fill="#e0f2fe" stroke="#38bdf8" stroke-width="2"/>
+          <path d="M74 48 C102 22, 114 44, 86 58 Z" fill="#e0f2fe" stroke="#38bdf8" stroke-width="2"/>
+          <circle cx="60" cy="54" r="22" fill="url(#g_sfry)" stroke="#ffffff" stroke-width="3"/>
+          <circle cx="52" cy="52" r="4" fill="#0c4a6e"/>
+          <circle cx="68" cy="52" r="4" fill="#0c4a6e"/>
+          <circle cx="51" cy="50" r="1.5" fill="#ffffff"/>
+          <circle cx="67" cy="50" r="1.5" fill="#ffffff"/>
+          <path d="M52 64 Q60 70 68 64" fill="none" stroke="#0c4a6e" stroke-width="2.5" stroke-linecap="round"/>
+        </svg>`
+      },
+      {
+        id: 'windimp', name: 'カゼノコビト', world: 3, hp: 196, atk: 25, exp: 112, gold: 105,
+        svg: `<svg width="136" height="124" viewBox="0 0 120 110" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="g_wimp" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#bae6fd"/>
+              <stop offset="100%" stop-color="#0369a1"/>
+            </linearGradient>
+          </defs>
+          <ellipse cx="60" cy="96" rx="28" ry="6" fill="#000" opacity="0.24"/>
+          <path d="M60 14 L82 40 L38 40 Z" fill="#38bdf8" stroke="#ffffff" stroke-width="2"/>
+          <ellipse cx="60" cy="64" rx="24" ry="26" fill="url(#g_wimp)" stroke="#ffffff" stroke-width="3"/>
+          <circle cx="50" cy="58" r="4" fill="#fef08a"/>
+          <circle cx="70" cy="58" r="4" fill="#fef08a"/>
+          <path d="M52 72 Q60 78 68 72" fill="none" stroke="#ffffff" stroke-width="2.5"/>
         </svg>`
       },
       {
         id: 'thundergryph', name: 'サンダーグリフォン', world: 3, hp: 215, atk: 27, exp: 125, gold: 115,
-        svg: `<svg width="110" height="100" viewBox="0 0 16 16" shape-rendering="crispEdges">
-          <rect x="1" y="3" width="4" height="5" fill="#ffffff"/><rect x="11" y="3" width="4" height="5" fill="#ffffff"/>
-          <rect x="5" y="3" width="6" height="5" fill="#facc15"/><rect x="6" y="5" width="1" height="2" fill="#2563eb"/>
-          <rect x="9" y="5" width="1" height="2" fill="#2563eb"/><rect x="4" y="8" width="8" height="6" fill="#f59e0b"/>
+        svg: `<svg width="136" height="124" viewBox="0 0 120 110" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="g_gryph" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#fef08a"/>
+              <stop offset="100%" stop-color="#d97706"/>
+            </linearGradient>
+          </defs>
+          <ellipse cx="60" cy="98" rx="40" ry="7" fill="#000" opacity="0.28"/>
+          <path d="M40 50 C8 20, 6 6, 26 24 C34 32, 42 40, 48 44 Z" fill="#ffffff" stroke="#38bdf8" stroke-width="2.5"/>
+          <path d="M80 50 C112 20, 114 6, 94 24 C86 32, 78 40, 72 44 Z" fill="#ffffff" stroke="#38bdf8" stroke-width="2.5"/>
+          <ellipse cx="60" cy="64" rx="26" ry="26" fill="url(#g_gryph)" stroke="#ffffff" stroke-width="3"/>
+          <circle cx="60" cy="36" r="18" fill="#fef08a" stroke="#ffffff" stroke-width="3"/>
+          <polygon points="52,40 68,40 60,52" fill="#f97316" stroke="#78350f" stroke-width="1.5"/>
+          <circle cx="51" cy="34" r="3.5" fill="#1d4ed8"/>
+          <circle cx="69" cy="34" r="3.5" fill="#1d4ed8"/>
+          <circle cx="50" cy="32.5" r="1.3" fill="#ffffff"/>
+          <circle cx="68" cy="32.5" r="1.3" fill="#ffffff"/>
+        </svg>`
+      },
+      {
+        id: 'thunderslime', name: 'ライウンスライム', world: 3, hp: 205, atk: 28, exp: 118, gold: 110,
+        svg: `<svg width="136" height="124" viewBox="0 0 120 110" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="g_tslm" cx="38%" cy="32%" r="65%">
+              <stop offset="0%" stop-color="#fef08a"/>
+              <stop offset="55%" stop-color="#facc15"/>
+              <stop offset="100%" stop-color="#ca8a04"/>
+            </radialGradient>
+          </defs>
+          <ellipse cx="60" cy="96" rx="34" ry="7" fill="#000" opacity="0.26"/>
+          <path d="M60 22 C88 26, 100 60, 96 80 C92 94, 76 96, 60 96 C44 96, 28 94, 24 80 C20 60, 32 26, 60 22 Z" fill="url(#g_tslm)" stroke="#ffffff" stroke-width="3"/>
+          <polygon points="56,10 66,10 58,28 66,28 54,44 58,28 50,28" fill="#fde047" stroke="#854d0e" stroke-width="1"/>
+          <circle cx="48" cy="64" r="4.5" fill="#713f12"/>
+          <circle cx="72" cy="64" r="4.5" fill="#713f12"/>
+          <path d="M50 78 Q60 84 70 78" fill="none" stroke="#713f12" stroke-width="3" stroke-linecap="round"/>
+        </svg>`
+      },
+      {
+        id: 'skybird', name: 'テンクウバード', world: 3, hp: 228, atk: 29, exp: 132, gold: 122,
+        svg: `<svg width="136" height="124" viewBox="0 0 120 110" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="g_skbd" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#38bdf8"/>
+              <stop offset="100%" stop-color="#1d4ed8"/>
+            </linearGradient>
+          </defs>
+          <ellipse cx="60" cy="96" rx="34" ry="6" fill="#000" opacity="0.26"/>
+          <path d="M40 50 C8 22, 8 8, 28 24 Z" fill="#e0f2fe" stroke="#38bdf8" stroke-width="2"/>
+          <path d="M80 50 C112 22, 112 8, 92 24 Z" fill="#e0f2fe" stroke="#38bdf8" stroke-width="2"/>
+          <ellipse cx="60" cy="60" rx="26" ry="26" fill="url(#g_skbd)" stroke="#ffffff" stroke-width="3"/>
+          <polygon points="52,54 68,54 60,68" fill="#facc15"/>
+          <circle cx="50" cy="48" r="4" fill="#ffffff"/>
+          <circle cx="70" cy="48" r="4" fill="#ffffff"/>
+          <circle cx="50" cy="48" r="2" fill="#000"/>
+          <circle cx="70" cy="48" r="2" fill="#000"/>
         </svg>`
       },
       {
         id: 'w3_sub', name: 'ストームナイト', world: 3, hp: 295, atk: 30, exp: 165, gold: 170,
-        svg: `<svg width="110" height="100" viewBox="0 0 16 16" shape-rendering="crispEdges">
-          <rect x="5" y="2" width="6" height="4" fill="#fde047"/><rect x="4" y="6" width="8" height="6" fill="#38bdf8"/>
-          <rect x="1" y="4" width="3" height="6" fill="#ffffff"/><rect x="12" y="4" width="3" height="6" fill="#ffffff"/>
-          <rect x="6" y="4" width="4" height="1" fill="#0284c7"/>
+        svg: `<svg width="136" height="124" viewBox="0 0 120 110" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="g_sknt" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#7dd3fc"/>
+              <stop offset="100%" stop-color="#0369a1"/>
+            </linearGradient>
+          </defs>
+          <ellipse cx="60" cy="99" rx="36" ry="7" fill="#000" opacity="0.32"/>
+          <path d="M36 44 C10 24, 12 10, 32 28 Z" fill="#ffffff" stroke="#38bdf8" stroke-width="2"/>
+          <path d="M84 44 C110 24, 108 10, 88 28 Z" fill="#ffffff" stroke="#38bdf8" stroke-width="2"/>
+          <path d="M38 42 L82 42 L76 90 L44 90 Z" fill="url(#g_sknt)" stroke="#ffffff" stroke-width="3" stroke-linejoin="round"/>
+          <circle cx="60" cy="28" r="16" fill="#fde047" stroke="#ffffff" stroke-width="2.5"/>
+          <rect x="46" y="25" width="28" height="6" rx="3" fill="#0284c7"/>
         </svg>`
       },
       {
         id: 'w3_boss', name: '天空しんヴァルキリア', world: 3, isWorldBoss: true, hp: 480, atk: 36, exp: 360, gold: 410,
-        svg: `<svg width="110" height="100" viewBox="0 0 16 16" shape-rendering="crispEdges">
-          <rect x="6" y="1" width="4" height="2" fill="#facc15"/><rect x="4" y="3" width="8" height="4" fill="#ffffff"/>
-          <rect x="0" y="3" width="4" height="8" fill="#7dd3fc"/><rect x="12" y="3" width="4" height="8" fill="#7dd3fc"/>
-          <rect x="4" y="7" width="8" height="7" fill="#0ea5e9"/><rect x="6" y="8" width="4" height="4" fill="#fde047"/>
+        svg: `<svg width="144" height="130" viewBox="0 0 120 110" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="g_valk" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#38bdf8"/>
+              <stop offset="100%" stop-color="#1e3a8a"/>
+            </linearGradient>
+          </defs>
+          <ellipse cx="60" cy="99" rx="44" ry="8" fill="#000" opacity="0.35"/>
+          <path d="M40 48 C6 18, 2 2, 26 18 C36 28, 44 38, 48 44 Z" fill="#e0f2fe" stroke="#38bdf8" stroke-width="2.5"/>
+          <path d="M80 48 C114 18, 118 2, 94 18 C84 28, 76 38, 72 44 Z" fill="#e0f2fe" stroke="#38bdf8" stroke-width="2.5"/>
+          <path d="M38 42 L82 42 L78 92 L42 92 Z" fill="url(#g_valk)" stroke="#fde047" stroke-width="3"/>
+          <ellipse cx="60" cy="14" rx="18" ry="5" fill="none" stroke="#fde047" stroke-width="3.5"/>
+          <circle cx="60" cy="30" r="16" fill="#ffffff" stroke="#fde047" stroke-width="2.5"/>
+          <circle cx="54" cy="30" r="2.5" fill="#0284c7"/>
+          <circle cx="66" cy="30" r="2.5" fill="#0284c7"/>
+          <polygon points="60,52 68,68 60,82 52,68" fill="#fde047"/>
         </svg>`
       },
 
       // --- 4ばんめの せかい：しんかいの 迷宮島 ---
       {
         id: 'coralcrab', name: 'コーラルクラブ', world: 4, hp: 320, atk: 35, exp: 185, gold: 175,
-        svg: `<svg width="110" height="100" viewBox="0 0 16 16" shape-rendering="crispEdges">
-          <rect x="2" y="3" width="3" height="3" fill="#f43f5e"/><rect x="11" y="3" width="3" height="3" fill="#f43f5e"/>
-          <rect x="4" y="5" width="8" height="6" fill="#e11d48"/><rect x="5" y="6" width="2" height="1" fill="#fde047"/>
-          <rect x="9" y="6" width="2" height="1" fill="#fde047"/><rect x="3" y="11" width="2" height="3" fill="#fda4af"/>
-          <rect x="11" y="11" width="2" height="3" fill="#fda4af"/>
+        svg: `<svg width="136" height="124" viewBox="0 0 120 110" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="g_crab" cx="45%" cy="35%" r="65%">
+              <stop offset="0%" stop-color="#fda4af"/>
+              <stop offset="55%" stop-color="#e11d48"/>
+              <stop offset="100%" stop-color="#881337"/>
+            </radialGradient>
+          </defs>
+          <ellipse cx="60" cy="96" rx="42" ry="7" fill="#000" opacity="0.32"/>
+          <path d="M22 44 C8 28, 12 10, 28 20 C26 28, 30 34, 34 40 Z" fill="url(#g_crab)" stroke="#ffffff" stroke-width="2.5"/>
+          <path d="M98 44 C112 28, 108 10, 92 20 C94 28, 90 34, 86 40 Z" fill="url(#g_crab)" stroke="#ffffff" stroke-width="2.5"/>
+          <ellipse cx="60" cy="64" rx="34" ry="24" fill="url(#g_crab)" stroke="#ffffff" stroke-width="3"/>
+          <ellipse cx="46" cy="52" rx="10" ry="5" transform="rotate(-20 46 52)" fill="#ffffff" opacity="0.4"/>
+          <circle cx="46" cy="58" r="5" fill="#fef08a" stroke="#450a0a" stroke-width="1.5"/>
+          <circle cx="74" cy="58" r="5" fill="#fef08a" stroke="#450a0a" stroke-width="1.5"/>
+          <circle cx="46" cy="58" r="2.2" fill="#000"/>
+          <circle cx="74" cy="58" r="2.2" fill="#000"/>
+          <path d="M48 72 Q60 79 72 72" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
+        </svg>`
+      },
+      {
+        id: 'seajelly', name: 'ウミクラゲ', world: 4, hp: 295, atk: 33, exp: 170, gold: 162,
+        svg: `<svg width="136" height="124" viewBox="0 0 120 110" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="g_jly" cx="40%" cy="30%" r="70%">
+              <stop offset="0%" stop-color="#f5d0fe"/>
+              <stop offset="55%" stop-color="#c084fc"/>
+              <stop offset="100%" stop-color="#6b21a8"/>
+            </radialGradient>
+          </defs>
+          <ellipse cx="60" cy="96" rx="28" ry="6" fill="#000" opacity="0.26"/>
+          <path d="M40 62 Q36 78 42 92 M54 64 Q50 80 56 94 M66 64 Q70 80 64 94 M80 62 Q84 78 78 92" fill="none" stroke="#e879f9" stroke-width="5" stroke-linecap="round"/>
+          <path d="M24 62 C24 22, 96 22, 96 62 C80 70, 40 70, 24 62 Z" fill="url(#g_jly)" stroke="#ffffff" stroke-width="3"/>
+          <circle cx="48" cy="48" r="4.5" fill="#4c1d95"/>
+          <circle cx="72" cy="48" r="4.5" fill="#4c1d95"/>
+          <circle cx="46.5" cy="46" r="1.8" fill="#ffffff"/>
+          <circle cx="70.5" cy="46" r="1.8" fill="#ffffff"/>
+        </svg>`
+      },
+      {
+        id: 'deepangler', name: 'シンカイアンコウ', world: 4, hp: 345, atk: 37, exp: 198, gold: 188,
+        svg: `<svg width="136" height="124" viewBox="0 0 120 110" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="g_ang" cx="40%" cy="35%" r="65%">
+              <stop offset="0%" stop-color="#38bdf8"/>
+              <stop offset="60%" stop-color="#1e40af"/>
+              <stop offset="100%" stop-color="#0f172a"/>
+            </radialGradient>
+          </defs>
+          <ellipse cx="60" cy="96" rx="34" ry="7" fill="#000" opacity="0.34"/>
+          <path d="M60 30 Q68 12 86 18" fill="none" stroke="#67e8f9" stroke-width="3"/>
+          <circle cx="88" cy="20" r="7" fill="#fef08a"/>
+          <ellipse cx="58" cy="60" rx="34" ry="26" fill="url(#g_ang)" stroke="#67e8f9" stroke-width="3"/>
+          <circle cx="44" cy="52" r="5" fill="#fef08a"/>
+          <circle cx="68" cy="52" r="5" fill="#fef08a"/>
+          <path d="M38 72 Q58 84 78 72" fill="none" stroke="#ffffff" stroke-width="3"/>
         </svg>`
       },
       {
         id: 'w4_sub', name: 'アビスサーペント', world: 4, hp: 440, atk: 40, exp: 235, gold: 250,
-        svg: `<svg width="110" height="100" viewBox="0 0 16 16" shape-rendering="crispEdges">
-          <rect x="4" y="2" width="8" height="4" fill="#1d4ed8"/><rect x="5" y="4" width="2" height="1" fill="#fef08a"/>
-          <rect x="9" y="4" width="2" height="1" fill="#fef08a"/><rect x="3" y="6" width="10" height="6" fill="#06b6d4"/>
-          <rect x="5" y="12" width="6" height="3" fill="#34d399"/>
+        svg: `<svg width="136" height="124" viewBox="0 0 120 110" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="g_serp" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#22d3ee"/>
+              <stop offset="55%" stop-color="#0284c7"/>
+              <stop offset="100%" stop-color="#1e3a8a"/>
+            </linearGradient>
+          </defs>
+          <ellipse cx="60" cy="98" rx="38" ry="7" fill="#000" opacity="0.34"/>
+          <path d="M24 88 C20 56, 98 64, 92 34 C88 18, 60 16, 48 30 C38 42, 68 48, 72 68 C74 82, 42 94, 24 88 Z" fill="url(#g_serp)" stroke="#67e8f9" stroke-width="3"/>
+          <circle cx="58" cy="28" r="4" fill="#fef08a"/>
+          <circle cx="74" cy="28" r="4" fill="#fef08a"/>
+          <circle cx="58" cy="28" r="1.8" fill="#000"/>
+          <circle cx="74" cy="28" r="1.8" fill="#000"/>
         </svg>`
       },
       {
         id: 'w4_boss', name: 'しんかいおうポセイドン', world: 4, isWorldBoss: true, hp: 700, atk: 47, exp: 540, gold: 590,
-        svg: `<svg width="110" height="100" viewBox="0 0 16 16" shape-rendering="crispEdges">
-          <rect x="5" y="1" width="6" height="2" fill="#facc15"/><rect x="4" y="3" width="8" height="4" fill="#1e3a8a"/>
-          <rect x="5" y="5" width="2" height="1" fill="#ef4444"/><rect x="9" y="5" width="2" height="1" fill="#ef4444"/>
-          <rect x="2" y="7" width="12" height="7" fill="#0284c7"/><rect x="6" y="8" width="4" height="5" fill="#67e8f9"/>
+        svg: `<svg width="144" height="130" viewBox="0 0 120 110" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="g_posei" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#38bdf8"/>
+              <stop offset="55%" stop-color="#1d4ed8"/>
+              <stop offset="100%" stop-color="#172554"/>
+            </linearGradient>
+          </defs>
+          <ellipse cx="60" cy="99" rx="46" ry="8" fill="#000" opacity="0.4"/>
+          <path d="M28 42 L92 42 L86 92 L34 92 Z" fill="url(#g_posei)" stroke="#67e8f9" stroke-width="3"/>
+          <polygon points="40,26 46,8 54,20 60,6 66,20 74,8 80,26" fill="#facc15" stroke="#78350f" stroke-width="2"/>
+          <circle cx="60" cy="34" r="18" fill="#1e3a8a" stroke="#67e8f9" stroke-width="3"/>
+          <ellipse cx="52" cy="34" rx="4.5" ry="3" fill="#ef4444"/>
+          <ellipse cx="68" cy="34" rx="4.5" ry="3" fill="#ef4444"/>
+          <rect x="46" y="54" width="28" height="28" rx="8" fill="#67e8f9" opacity="0.85"/>
         </svg>`
       },
 
       // --- 5ばんめの せかい：星くずの 聖剣神殿 ---
       {
         id: 'starknight', name: 'スターナイト', world: 5, hp: 460, atk: 46, exp: 290, gold: 270,
-        svg: `<svg width="110" height="100" viewBox="0 0 16 16" shape-rendering="crispEdges">
-          <rect x="5" y="2" width="6" height="4" fill="#fde047"/><rect x="4" y="6" width="8" height="7" fill="#7e22ce"/>
-          <rect x="2" y="5" width="2" height="6" fill="#c084fc"/><rect x="12" y="5" width="2" height="6" fill="#38bdf8"/>
+        svg: `<svg width="136" height="124" viewBox="0 0 120 110" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="g_star" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#c084fc"/>
+              <stop offset="100%" stop-color="#4c1d95"/>
+            </linearGradient>
+          </defs>
+          <ellipse cx="60" cy="98" rx="38" ry="7" fill="#000" opacity="0.35"/>
+          <path d="M36 42 L84 42 L78 90 L42 90 Z" fill="url(#g_star)" stroke="#fde047" stroke-width="3"/>
+          <circle cx="60" cy="28" r="16" fill="#fde047" stroke="#ffffff" stroke-width="2.5"/>
+          <polygon points="60,52 65,64 78,64 68,72 72,84 60,76 48,84 52,72 42,64 55,64" fill="#fde047"/>
+        </svg>`
+      },
+      {
+        id: 'starslime', name: 'ホシスライム', world: 5, hp: 420, atk: 43, exp: 265, gold: 245,
+        svg: `<svg width="136" height="124" viewBox="0 0 120 110" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="g_sslm" cx="38%" cy="32%" r="65%">
+              <stop offset="0%" stop-color="#fef08a"/>
+              <stop offset="55%" stop-color="#a855f7"/>
+              <stop offset="100%" stop-color="#3b0764"/>
+            </radialGradient>
+          </defs>
+          <ellipse cx="60" cy="96" rx="34" ry="7" fill="#000" opacity="0.32"/>
+          <path d="M60 22 C88 26, 100 60, 96 80 C92 94, 76 96, 60 96 C44 96, 28 94, 24 80 C20 60, 32 26, 60 22 Z" fill="url(#g_sslm)" stroke="#fde047" stroke-width="3"/>
+          <polygon points="60,36 63,44 72,44 65,49 67,58 60,52 53,58 55,49 48,44 57,44" fill="#fde047"/>
+          <circle cx="48" cy="68" r="4.5" fill="#1e1b4b"/>
+          <circle cx="72" cy="68" r="4.5" fill="#1e1b4b"/>
+          <path d="M50 80 Q60 86 70 80" fill="none" stroke="#fde047" stroke-width="3" stroke-linecap="round"/>
+        </svg>`
+      },
+      {
+        id: 'cometghost', name: 'コメットゴースト', world: 5, hp: 495, atk: 48, exp: 312, gold: 290,
+        svg: `<svg width="136" height="124" viewBox="0 0 120 110" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="g_cgh" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#e0f2fe"/>
+              <stop offset="60%" stop-color="#818cf8"/>
+              <stop offset="100%" stop-color="#312e81"/>
+            </linearGradient>
+          </defs>
+          <ellipse cx="60" cy="96" rx="30" ry="6" fill="#000" opacity="0.28"/>
+          <path d="M28 84 C26 42, 40 20, 60 20 C80 20, 94 42, 92 84 L78 76 L60 88 L42 76 Z" fill="url(#g_cgh)" stroke="#fde047" stroke-width="3"/>
+          <circle cx="48" cy="50" r="5" fill="#1e1b4b"/>
+          <circle cx="72" cy="50" r="5" fill="#1e1b4b"/>
+          <circle cx="46.5" cy="48" r="2" fill="#ffffff"/>
+          <circle cx="70.5" cy="48" r="2" fill="#ffffff"/>
+          <path d="M50 64 Q60 72 70 64" fill="none" stroke="#fde047" stroke-width="3" stroke-linecap="round"/>
         </svg>`
       },
       {
         id: 'w5_sub', name: 'アストラルキマイラ', world: 5, hp: 620, atk: 52, exp: 350, gold: 360,
-        svg: `<svg width="110" height="100" viewBox="0 0 16 16" shape-rendering="crispEdges">
-          <rect x="3" y="2" width="10" height="3" fill="#facc15"/><rect x="3" y="5" width="10" height="7" fill="#581c87"/>
-          <rect x="5" y="6" width="2" height="2" fill="#22d3ee"/><rect x="9" y="6" width="2" height="2" fill="#22d3ee"/>
-          <rect x="6" y="9" width="4" height="3" fill="#d946ef"/>
+        svg: `<svg width="136" height="124" viewBox="0 0 120 110" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="g_astr" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#d946ef"/>
+              <stop offset="100%" stop-color="#3b0764"/>
+            </linearGradient>
+          </defs>
+          <ellipse cx="60" cy="98" rx="44" ry="8" fill="#000" opacity="0.38"/>
+          <path d="M24 44 C4 12, 24 4, 42 28 Z" fill="#facc15" stroke="#ffffff" stroke-width="2"/>
+          <path d="M96 44 C116 12, 96 4, 78 28 Z" fill="#38bdf8" stroke="#ffffff" stroke-width="2"/>
+          <ellipse cx="60" cy="60" rx="34" ry="28" fill="url(#g_astr)" stroke="#fde047" stroke-width="3"/>
+          <circle cx="46" cy="52" r="6" fill="#22d3ee"/>
+          <circle cx="74" cy="52" r="6" fill="#22d3ee"/>
+          <circle cx="46" cy="52" r="2.5" fill="#ffffff"/>
+          <circle cx="74" cy="52" r="2.5" fill="#ffffff"/>
         </svg>`
       },
       {
         id: 'w5_boss', name: 'せいけんの 試練しんクロノス', world: 5, isWorldBoss: true, isTimeAttack: true, hp: 960, atk: 58, exp: 999, gold: 999,
-        svg: `<svg width="110" height="100" viewBox="0 0 16 16" shape-rendering="crispEdges">
-          <rect x="4" y="0" width="8" height="2" fill="#fde047"/><rect x="2" y="2" width="12" height="3" fill="#facc15"/>
-          <rect x="1" y="5" width="14" height="7" fill="#312e81"/><rect x="5" y="4" width="6" height="6" fill="#ffffff"/>
-          <rect x="6" y="6" width="1" height="2" fill="#ef4444"/><rect x="9" y="6" width="1" height="2" fill="#ef4444"/>
-          <rect x="0" y="3" width="2" height="9" fill="#38bdf8"/><rect x="14" y="3" width="2" height="9" fill="#38bdf8"/>
-          <rect x="4" y="12" width="8" height="3" fill="#facc15"/>
+        svg: `<svg width="146" height="132" viewBox="0 0 120 110" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="g_chrn" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#818cf8"/>
+              <stop offset="50%" stop-color="#312e81"/>
+              <stop offset="100%" stop-color="#0f172a"/>
+            </linearGradient>
+          </defs>
+          <ellipse cx="60" cy="100" rx="48" ry="8" fill="#000" opacity="0.45"/>
+          <circle cx="60" cy="52" r="44" fill="none" stroke="#fde047" stroke-width="3" stroke-dasharray="10 6"/>
+          <path d="M22 46 L98 46 L86 92 L34 92 Z" fill="url(#g_chrn)" stroke="#fde047" stroke-width="3"/>
+          <polygon points="34,26 44,4 54,20 60,2 66,20 76,4 86,26" fill="#fde047" stroke="#92400e" stroke-width="2"/>
+          <circle cx="60" cy="36" r="18" fill="#ffffff" stroke="#fde047" stroke-width="3"/>
+          <ellipse cx="52" cy="36" rx="4.5" ry="3" fill="#ef4444"/>
+          <ellipse cx="68" cy="36" rx="4.5" ry="3" fill="#ef4444"/>
+          <rect x="8" y="26" width="12" height="58" rx="6" fill="#38bdf8" stroke="#ffffff" stroke-width="2"/>
+          <rect x="100" y="26" width="12" height="58" rx="6" fill="#38bdf8" stroke="#ffffff" stroke-width="2"/>
         </svg>`
       }
     ];
@@ -1820,6 +2360,30 @@
       const cleaned = rawInput
         .replace(/[\s　・\-]/g, '')
         .replace(/[\u30a1-\u30f6]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0x60));
+
+      // 先生・動作確認用の短縮テストじゅもん（てすと4 / てすと5）
+      if (cleaned === 'てすと4' || cleaned === 'てすと４') {
+        return {
+          currentWorld: 4, unlockedWorld: 4, clearedWorlds: [1, 2, 3],
+          lv: 8, maxHp: 108, hp: 108, maxMp: 35, mp: 35,
+          baseAtk: 41, baseDef: 17,
+          weaponAtk: 54, weaponName: 'しんかいの聖剣',
+          shieldDef: 24, shieldName: 'しんかいのたて',
+          exp: 0, nextExp: 190, gold: 1500, maxGold: 1500,
+          totalCorrect: 50, maxStreak: 10, critCount: 15, totalWins: 30
+        };
+      }
+      if (cleaned === 'てすと5' || cleaned === 'てすと５') {
+        return {
+          currentWorld: 5, unlockedWorld: 5, clearedWorlds: [1, 2, 3, 4],
+          lv: 12, maxHp: 148, hp: 148, maxMp: 47, mp: 47,
+          baseAtk: 57, baseDef: 25,
+          weaponAtk: 100, weaponName: 'そうせいの聖剣エクスカリバー',
+          shieldDef: 34, shieldName: 'せいけんのたて',
+          exp: 0, nextExp: 700, gold: 3000, maxGold: 3000,
+          totalCorrect: 100, maxStreak: 15, critCount: 30, totalWins: 60
+        };
+      }
 
       if (cleaned.length !== 24) return null;
 
@@ -1930,6 +2494,7 @@
       defeatCounts: {},
       openedChests: [],
       defeatedBosses: [],
+      items: {},
       totalWins: 0,
       totalCorrect: 0,
       totalAttempts: 0,
@@ -2000,6 +2565,7 @@
           defeatCounts: state.defeatCounts,
           openedChests: state.openedChests,
           defeatedBosses: state.defeatedBosses,
+          items: state.items,
           totalWins: state.totalWins,
           totalCorrect: state.totalCorrect,
           totalAttempts: state.totalAttempts,
@@ -2027,6 +2593,7 @@
           defeatCounts: d.defeatCounts || {},
           openedChests: d.openedChests || [],
           defeatedBosses: d.defeatedBosses || [],
+          items: d.items || {},
           totalWins: d.totalWins || 0,
           totalCorrect: d.totalCorrect || 0,
           totalAttempts: d.totalAttempts || d.totalCorrect || 0,
@@ -2065,7 +2632,7 @@
         lv: 1, hp: 38, maxHp: 38, mp: 14, maxMp: 14,
         baseAtk: 13, baseDef: 3, weaponAtk: 0, weaponName: 'ひのきのぼう', shieldDef: 0, shieldName: 'ぬののふく',
         exp: 0, nextExp: 20, gold: 25, maxGold: 25,
-        defeatCounts: {}, openedChests: [], defeatedBosses: [],
+        defeatCounts: {}, openedChests: [], defeatedBosses: [], items: {},
         totalWins: 0, totalCorrect: 0, totalAttempts: 0, currentStreak: 0, maxStreak: 0, critCount: 0,
         usedProblemKeys: []
       });
@@ -2615,7 +3182,7 @@
         ctx.beginPath(); ctx.arc(px + 22, py + 28, 11, Math.PI, 0); ctx.fill();
         ctx.fillStyle = '#facc15';
         ctx.font = 'bold 10px DotGothic16';
-        ctx.fillText('ちか', px + 12, py + 38);
+        ctx.fillText('地下', px + 12, py + 38);
       } else if (t === 12) {
         ctx.fillStyle = '#64748b';
         ctx.fillRect(px, py, S, S);
@@ -2635,7 +3202,11 @@
         ctx.fillRect(px + 6, py + 6, TILE_SIZE - 12, TILE_SIZE - 12);
         ctx.fillStyle = '#000';
         ctx.font = 'bold 11px DotGothic16';
-        ctx.fillText(state.currentMap === 'cave' ? 'ちじょう' : 'でぐち', px + 4, py + 26);
+        if (state.currentMap === 'cave') {
+          ctx.fillText('地上', px + 11, py + 26);
+        } else {
+          ctx.fillText('でぐち', px + 5, py + 26);
+        }
       } else if (t === 15) {
         ctx.fillStyle = '#334155';
         ctx.fillRect(px, py, S, S);
@@ -2720,18 +3291,34 @@
       const monster = MONSTERS.find(m => m.id === monsterId);
       if (!monster || !monster.svg) return null;
 
-      const svgMarkup = monster.svg.replace(
-        '<svg ',
-        '<svg xmlns="http://www.w3.org/2000/svg" '
-      );
+      const svgMarkup = monster.svg.includes('xmlns=')
+        ? monster.svg
+        : monster.svg.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ');
       const img = new Image();
       img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgMarkup);
       bossSpriteImageCache[monsterId] = img;
       return img;
     }
 
+    // キーアイテム（もりの紋章・ほのおの結晶など）のSVGをマップ描画用にキャッシュ
+    const keyItemMapImageCache = {};
+    function getKeyItemMapImage(worldNum) {
+      if (keyItemMapImageCache[worldNum]) {
+        return keyItemMapImageCache[worldNum];
+      }
+      const rawSvg = getWorldKeyItemSvg(worldNum, 40, true);
+      const svgMarkup = rawSvg.includes('xmlns=')
+        ? rawSvg
+        : rawSvg.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ');
+      const img = new Image();
+      img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgMarkup);
+      keyItemMapImageCache[worldNum] = img;
+      return img;
+    }
+
     function drawBossSymbolOnMap(boss, px, py, frame) {
       const pulse = Math.sin(frame * 0.12) * 2.2;
+      const isWorldBoss = !boss.isGuardian;
 
       // 番人モンスターの足元には光の魔法陣（ほこらオーラ）を描画
       if (boss.isGuardian) {
@@ -2744,18 +3331,33 @@
 
       ctx.fillStyle = 'rgba(0,0,0,0.45)';
       ctx.beginPath();
-      ctx.ellipse(px + 22, py + 40, 15, 6, 0, 0, Math.PI * 2);
+      ctx.ellipse(px + 22, py + 40, isWorldBoss ? 22 : 15, isWorldBoss ? 9 : 6, 0, 0, Math.PI * 2);
       ctx.fill();
 
-      const img = getBossMapImage(boss.monsterId);
+      const img = boss.isGuardian
+        ? getKeyItemMapImage(state.currentWorld)
+        : getBossMapImage(boss.monsterId);
       if (img && img.complete && img.naturalWidth > 0) {
         ctx.save();
         ctx.imageSmoothingEnabled = false;
-        ctx.drawImage(img, px + 2, py + 2 - pulse, 40, 38);
+        if (isWorldBoss) {
+          // ラスボスは他の敵の1.5倍の大きさで描画（中心を合わせて足元揃え）
+          const w = 40 * 1.5;
+          const h = 38 * 1.5;
+          ctx.drawImage(img, px + 22 - w / 2, py + 40 - h - pulse, w, h);
+        } else {
+          ctx.drawImage(img, px + 2, py + 2 - pulse, 40, 38);
+        }
         ctx.restore();
+      } else if (boss.isGuardian) {
+        const wData = WORLDS[state.currentWorld - 1];
+        ctx.font = 'bold 26px DotGothic16, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(wData ? wData.keyItemIcon : '✨', px + 22, py + 30 - pulse);
+        ctx.textAlign = 'left';
       } else {
         ctx.fillStyle = '#dc2626';
-        ctx.fillRect(px + 8, py + 8 - pulse, 28, 28);
+        ctx.fillRect(px + 1, py - 6 - pulse, 42, 42);
       }
     }
 
@@ -2887,11 +3489,12 @@
       grid.innerHTML = wData.shopItems.map(item => {
         const owned = (item.type === 'weapon' && state.weaponAtk >= item.power) ||
                       (item.type === 'shield' && state.shieldDef >= item.power);
+        const count = item.type === 'potion' ? (state.items[item.name] || 0) : 0;
         const canBuy = state.gold >= item.price && !owned;
         return `
           <div class="border-2 ${owned ? 'border-slate-600 bg-slate-900/60' : 'border-white bg-slate-900'} rounded-xl p-[0.9cqw] flex justify-between items-center">
             <div>
-              <div class="text-[1.25cqw] font-bold ${owned ? 'text-slate-400' : 'text-amber-300'}">${item.name}</div>
+              <div class="text-[1.25cqw] font-bold ${owned ? 'text-slate-400' : 'text-amber-300'}">${item.name}${item.type === 'potion' && count > 0 ? ` <span class="text-[0.98cqw] text-lime-300">(もちもの: ${count}こ)</span>` : ''}</div>
               <div class="text-[1cqw] text-slate-300">${item.desc}</div>
             </div>
             <button onclick="buyShopItem('${item.id}')" ${canBuy ? '' : 'disabled'}
@@ -2921,14 +3524,17 @@
         state.shieldDef = item.power;
         state.shieldName = item.name;
       } else if (item.type === 'potion') {
-        state.hp = state.maxHp;
-        state.mp = state.maxMp;
+        if (!state.items) state.items = {};
+        state.items[item.name] = (state.items[item.name] || 0) + 1;
       }
 
       saveGame();
       updateHUD();
       renderShopItems();
-      document.getElementById('shopFeedback').textContent = `✨「${item.name}」を こうにゅうした！ ありがとう！`;
+      const buyMsg = item.type === 'potion'
+        ? `✨「${item.name}」を 1こ こうにゅうした！（もちもの：${state.items[item.name]}こ）`
+        : `✨「${item.name}」を こうにゅうした！ ありがとう！`;
+      document.getElementById('shopFeedback').textContent = buyMsg;
     }
 
     function openWorldSelectModal() {
@@ -3033,6 +3639,12 @@
         document.getElementById('enemyName').textContent = monster.name;
         const spriteEl = document.getElementById('monsterSprite');
         spriteEl.classList.remove('anim-enemy-defeat', 'anim-shake');
+        if (monster.isWorldBoss) {
+          spriteEl.style.transform = 'scale(1.5)';
+          spriteEl.style.transformOrigin = 'center center';
+        } else {
+          spriteEl.style.transform = '';
+        }
         spriteEl.innerHTML = monster.svg;
         updateBattleUI();
 
@@ -3208,6 +3820,7 @@
     function openSpellMenu() {
       if (state.battlePhase !== 'command' || state.battleBusy) return;
       sfx.beep();
+      document.getElementById('itemSubMenu').classList.add('hidden');
       const spells = [
         { id: 'hoimi',    name: 'ホイミ',       mp: 3, reqLv: 1, desc: 'かけ算で HPを 65 かいふく' },
         { id: 'gira',     name: 'ギラ',         mp: 4, reqLv: 3, desc: 'けいさんなしで かならず 40 ダメージ！' },
@@ -3240,7 +3853,64 @@
 
     function closeSpellMenu() {
       document.getElementById('spellSubMenu').classList.add('hidden');
+      document.getElementById('itemSubMenu').classList.add('hidden');
       document.getElementById('commandHintBox').classList.remove('hidden');
+    }
+
+    function openItemMenu() {
+      if (state.battlePhase !== 'command' || state.battleBusy) return;
+      sfx.beep();
+      document.getElementById('spellSubMenu').classList.add('hidden');
+      const grid = document.getElementById('itemButtonsGrid');
+      const entries = Object.entries(state.items || {}).filter(([, count]) => count > 0);
+
+      if (entries.length === 0) {
+        grid.innerHTML = `<div class="col-span-2 text-center text-slate-400 text-[1.1cqw] py-[0.8cqw]">つかえる アイテムを もっていないよ！<br>町の 聖剣屋で「やくそうセット」などを かおう！</div>`;
+      } else {
+        grid.innerHTML = entries.map(([name, count]) => `
+          <button onclick="useBattleItem('${name}')" class="border border-lime-300 hover:bg-slate-800 text-white rounded-lg p-[0.7cqw] text-left retro-btn">
+            <div class="flex justify-between font-bold text-[1.15cqw]">
+              <span class="text-lime-300">🌿 ${name}</span>
+              <span class="text-amber-200">のこり ${count}こ</span>
+            </div>
+            <div class="text-[0.95cqw] text-slate-300">HP・MPを ぜんかいふくする</div>
+          </button>
+        `).join('');
+      }
+
+      document.getElementById('itemSubMenu').classList.remove('hidden');
+      document.getElementById('commandHintBox').classList.add('hidden');
+    }
+
+    function closeItemMenu() {
+      document.getElementById('itemSubMenu').classList.add('hidden');
+      document.getElementById('commandHintBox').classList.remove('hidden');
+    }
+
+    function useBattleItem(itemName) {
+      if (state.battlePhase !== 'command' || state.battleBusy) return;
+      if (!state.items || !state.items[itemName] || state.items[itemName] <= 0) return;
+
+      closeItemMenu();
+      setBattleBusy(true);
+      state.items[itemName] -= 1;
+      if (state.items[itemName] <= 0) {
+        delete state.items[itemName];
+      }
+
+      sfx.heal();
+      state.hp = state.maxHp;
+      state.mp = state.maxMp;
+      saveGame();
+      updateBattleUI();
+      updateHUD();
+      setBattleMessage(`🌿 「${itemName}」を つかった！\nゆうしゃの HPと MPが ぜんかいふくした！`);
+
+      setTimeout(() => {
+        if (state.battlePhase === 'command' && state.screen === 'battle') {
+          enemyTurn();
+        }
+      }, 1250);
     }
 
     function castSpell(spellId, mpCost) {
@@ -3988,6 +4658,9 @@
             MAPS.world.data[19][34] = 6;
             MAPS.world.data[19][35] = 6;
             MAPS.world.data[19][36] = 6;
+            MAPS.world.data[8][24] = 6;
+            MAPS.world.data[9][24] = 6;
+            MAPS.world.data[10][24] = 6;
             pendingGuardianMessage = `🎉 ${wData.keyItemIcon}「${wData.keyItemName}」を 3つ すべて あつめた！！\n北東の 祭壇へ わたる けっかいが とかれた！ いざ「${wData.bossName}」のもとへ！`;
           } else {
             pendingGuardianMessage = `✨ ${wData.keyItemIcon}「${wData.keyItemName}」を てにいれた！（いま ${newCount}/3）\nのこりの ばん人も さがしだそう！`;
@@ -4041,10 +4714,15 @@
     let lastEndedWorld = 1;
 
     function showWorldEnding(clearedWorldNum) {
-      sfx.endingFanfare();
       lastEndedWorld = clearedWorldNum;
       const wData = WORLDS[clearedWorldNum - 1];
       const isFinal = clearedWorldNum === 5;
+
+      if (isFinal) {
+        startGrandEndingBgm();
+      } else {
+        sfx.endingFanfare();
+      }
 
       state.screen = 'ending';
       state.pendingNextWorld = isFinal ? 5 : clearedWorldNum + 1;
@@ -4185,23 +4863,23 @@
       c.fillStyle = '#ffffff';
       c.strokeStyle = '#d97706';
       c.lineWidth = 4;
-      c.fillRect(490, 595, 950, 260);
-      c.strokeRect(490, 595, 950, 260);
+      c.fillRect(465, 595, 1020, 275);
+      c.strokeRect(465, 595, 1020, 275);
 
       c.textAlign = 'left';
       c.fillStyle = '#92400e';
       c.font = 'bold 28px "DotGothic16", sans-serif';
-      c.fillText('📊 ぼうけんと がくしゅうの きろく', 530, 645);
+      c.fillText('📊 ぼうけんと がくしゅうの きろく', 498, 644);
 
       c.fillStyle = '#1e293b';
-      c.font = 'bold 30px "DotGothic16", sans-serif';
-      c.fillText(`・ゆうしゃレベル ： Lv.${state.lv}`, 530, 700);
-      c.fillText(`・といた ひっ算の 数 ： ${state.totalCorrect} もん（せいかいりつ ${accuracy}%）`, 530, 750);
-      c.fillText(`・さいだい れんぞくせいかい ： ${state.maxStreak} れんぞく`, 530, 800);
+      c.font = 'bold 24px "DotGothic16", sans-serif';
+      c.fillText(`・ゆうしゃレベル ： Lv.${state.lv}`, 498, 700);
+      c.fillText(`・といた ひっ算 ： ${state.totalCorrect} もん (${accuracy}%)`, 498, 754);
+      c.fillText(`・さいだい れんぞく ： ${state.maxStreak} れんぞく`, 498, 808);
 
-      c.fillText(`・かいしんの いちげき ： ${state.critCount} かい`, 1030, 700);
-      c.fillText(`・クリアした せかい ： ${state.clearedWorlds.length} / 5 せかい`, 1030, 750);
-      c.fillText(`・たおした モンスター ： ${state.totalWins} たい`, 1030, 800);
+      c.fillText(`・かいしんの いちげき ： ${state.critCount} かい`, 1015, 700);
+      c.fillText(`・クリアした せかい ： ${state.clearedWorlds.length} / 5 せかい`, 1015, 754);
+      c.fillText(`・たおした モンスター ： ${state.totalWins} たい`, 1015, 808);
 
       const now = new Date();
       const dateStr = `${now.getFullYear()}年 ${now.getMonth() + 1}月 ${now.getDate()}日`;
@@ -4241,6 +4919,7 @@
     }
 
     function proceedAfterEnding() {
+      stopGrandEndingBgm();
       sfx.beep();
       document.getElementById('modeEnding').classList.add('hidden');
       document.getElementById('modeMap').classList.remove('hidden');
@@ -4326,6 +5005,41 @@
       const ratio = state.hp / Math.max(1, state.maxHp);
       if (ratio <= 0.25) win.classList.add('danger');
       else if (ratio <= 0.5) win.classList.add('caution');
+
+      const badgeBox = document.getElementById('hudItemBadges');
+      if (badgeBox) {
+        const entries = Object.entries(state.items || {}).filter(([, count]) => count > 0);
+        badgeBox.innerHTML = entries.map(([name, count]) => `
+          <button type="button" onclick="useMapItem('${name}')"
+            class="inline-flex items-center gap-[0.22cqw] bg-lime-950/90 hover:bg-lime-800 border border-lime-400 text-lime-200 rounded-full px-[0.55cqw] py-[0.14cqw] text-[0.82cqw] font-bold retro-btn">
+            <span>🌿 ${name}</span>
+            <span class="bg-lime-400 text-black rounded-full px-[0.32cqw] text-[0.76cqw]">${count}</span>
+          </button>
+        `).join('');
+      }
+    }
+
+    function useMapItem(itemName) {
+      if (state.screen !== 'map' || isAnyModalOpen()) return;
+      if (!state.items || !state.items[itemName] || state.items[itemName] <= 0) return;
+
+      if (state.hp >= state.maxHp && state.mp >= state.maxMp) {
+        sfx.beep();
+        setMapMessage(`🌿 HP・MPは もう まんたんだよ！（「${itemName}」は つかわなかった）`);
+        return;
+      }
+
+      state.items[itemName] -= 1;
+      if (state.items[itemName] <= 0) {
+        delete state.items[itemName];
+      }
+
+      sfx.heal();
+      state.hp = state.maxHp;
+      state.mp = state.maxMp;
+      saveGame();
+      updateHUD();
+      setMapMessage(`🌿 「${itemName}」を つかった！\nゆうしゃの HPと MPが ぜんかいふくした！`);
     }
 
     function updateBattleUI() {
@@ -4341,6 +5055,10 @@
       document.getElementById('enemyHpText').textContent = `${state.enemyHp}/${state.enemyMaxHp}`;
       const pct = Math.max(0, Math.min(100, (state.enemyHp / state.enemyMaxHp) * 100));
       document.getElementById('enemyHpBar').style.width = pct + '%';
+
+      const totalItems = Object.values(state.items || {}).reduce((sum, n) => sum + n, 0);
+      const itemCountEl = document.getElementById('cmdItemCount');
+      if (itemCountEl) itemCountEl.textContent = `(${totalItems})`;
 
       const bWin = document.getElementById('battleStatusWin');
       bWin.classList.remove('danger', 'caution');
@@ -4462,7 +5180,8 @@
           if (e.key === '1' || e.key === 'Enter') selectBattleCommand('attack');
           else if (e.key === '2') openSpellMenu();
           else if (e.key === '3') selectBattleCommand('defend');
-          else if (e.key === '4') selectBattleCommand('run');
+          else if (e.key === '4') openItemMenu();
+          else if (e.key === '5') selectBattleCommand('run');
         } else if (state.battlePhase === 'math') {
           if (e.key >= '0' && e.key <= '9') {
             inputDigit(Number(e.key));
@@ -4484,6 +5203,22 @@
     window.addEventListener('keyup', (e) => {
       keysDown[e.key] = false;
     });
+
+    // 長押し・右クリック・ダブルタップでのコンテキストメニューや不要な操作を防止
+    document.addEventListener('contextmenu', (e) => {
+      if (e.target.closest('input, textarea, #spellOutputBox')) return;
+      e.preventDefault();
+    });
+
+    document.addEventListener('selectstart', (e) => {
+      if (e.target.closest('input, textarea, #spellOutputBox')) return;
+      e.preventDefault();
+    });
+
+    document.addEventListener('dblclick', (e) => {
+      if (e.target.closest('input, textarea, #spellOutputBox')) return;
+      e.preventDefault();
+    }, { passive: false });
 
     window.onload = function () {
       refreshTitleScreen();
